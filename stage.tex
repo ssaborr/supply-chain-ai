@@ -71,11 +71,11 @@
 \begin{tabular}{cc}
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[height=2.5cm]{ensa logo.png}
+    \includegraphics[height=2.5cm]{27_ensa_logo.png}
 \end{minipage} & 
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[height=2.5cm]{addser logo.png}
+    \includegraphics[height=2.5cm]{28_addser_logo.png}
 \end{minipage}
 \end{tabular}
 \end{table}
@@ -432,7 +432,7 @@ The structural design of the platform is formalized in the domain class diagram 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{class_diagram_latest.png}
+    \includegraphics[width=0.95\textwidth]{26_class_diagram_latest.png}
     \caption{UML Class Diagram of Domain Entities, Pydantic Models, and Data Relationships}
     \label{fig:class_diagram}
 \end{figure}
@@ -699,7 +699,7 @@ Exploratory Data Analysis was conducted using Python (\texttt{pandas}, \texttt{m
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{eda_order_status_distribution.png}
+    \includegraphics[width=0.82\textwidth]{21_eda_order_status_distribution.png}
     \caption{DataCo Transaction Risk Label Distribution (Nominal vs. Flagged Anomaly / Fraud)}
     \label{fig:eda_status}
 \end{figure}
@@ -708,7 +708,7 @@ As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar char
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{eda_delay_delta_distribution.png}
+    \includegraphics[width=0.82\textwidth]{23_eda_delay_delta_distribution.png}
     \caption{Logistics Shipping Delay Deviation ($\Delta_{\text{delay}}$) Histogram and KDE Distribution}
     \label{fig:eda_delay}
 \end{figure}
@@ -717,7 +717,7 @@ Figure~\ref{fig:eda_delay} plots the histogram and Kernel Density Estimation (KD
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{eda_feature_correlation_matrix.png}
+    \includegraphics[width=0.75\textwidth]{24_eda_feature_correlation_matrix.png}
     \caption{Feature Correlation Matrix Across Engineered Preprocessing Variables}
     \label{fig:eda_corr}
 \end{figure}
@@ -726,7 +726,7 @@ The heatmap correlation matrix displayed in Figure~\ref{fig:eda_corr} evaluates 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{eda_monthly_sales_trend.png}
+    \includegraphics[width=0.82\textwidth]{19_eda_monthly_sales_trend.png}
     \caption{Historical Monthly Gross Sales Revenue Trend Curve (Millions USD)}
     \label{fig:eda_monthly_trend}
 \end{figure}
@@ -735,7 +735,7 @@ Figure~\ref{fig:eda_monthly_trend} displays the historical monthly gross sales r
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{eda_category_sales_distribution.png}
+    \includegraphics[width=0.82\textwidth]{20_eda_category_sales_distribution.png}
     \caption{Top 10 Product Categories Ranked by Total Sales Revenue Volume}
     \label{fig:eda_categories}
 \end{figure}
@@ -744,7 +744,7 @@ The horizontal bar chart in Figure~\ref{fig:eda_categories} ranks the top 10 com
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{eda_shipping_mode_lead_times.png}
+    \includegraphics[width=0.82\textwidth]{22_eda_shipping_mode_lead_times.png}
     \caption{Comparison of Real vs. Scheduled Average Delivery Lead Times Across Shipping Modes}
     \label{fig:eda_shipping_modes}
 \end{figure}
@@ -753,7 +753,7 @@ Figure~\ref{fig:eda_shipping_modes} presents a grouped bar chart comparing actua
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.78\textwidth]{eda_rfm_scatter_distribution.png}
+    \includegraphics[width=0.78\textwidth]{25_eda_rfm_scatter_distribution.png}
     \caption{Customer RFM Feature Distribution Scatter Plot (Recency vs. Monetary by Order Frequency)}
     \label{fig:eda_rfm_scatter}
 \end{figure}
@@ -804,7 +804,7 @@ For high-security administrator access, the platform incorporates a 2FA biometri
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{impl_face_id_login.png}
+    \includegraphics[width=0.90\textwidth]{02_face_id_login.png}
     \caption{Developed Biometric Face ID Login Interface Powered by InsightFace and Webcam Capture}
     \label{fig:impl_face_login}
 \end{figure}
@@ -813,7 +813,7 @@ Figure~\ref{fig:impl_face_login} presents the live user interface of the biometr
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{impl_face_enrollment.png}
+    \includegraphics[width=0.90\textwidth]{03_face_enrollment.png}
     \caption{Admin Facial Embedding Vector Enrollment Interface in Settings Module}
     \label{fig:impl_face_enroll}
 \end{figure}
@@ -831,7 +831,7 @@ During batch file import (\texttt{POST /api/orders/import}), incoming order reco
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_anomaly_detection_orders.png}
+    \includegraphics[width=0.95\textwidth]{07_anomaly_detection_orders.png}
     \caption{Sales Orders Ingestion Data Table Displaying Real-Time LightGBM and KNN Anomaly Badges}
     \label{fig:impl_anomaly_orders}
 \end{figure}
@@ -847,7 +847,7 @@ Logistics shipping delay anomalies are detected using an unsupervised \textbf{K-
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_scatter_knn_explainer.png}
+    \includegraphics[width=0.95\textwidth]{08_scatter_knn_explainer.png}
     \caption{Interactive Sales-Profit Scatter Plot and KNN 5-Nearest Neighbors Feature Explainer Panel}
     \label{fig:impl_knn_scatter}
 \end{figure}
@@ -856,7 +856,7 @@ Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly di
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{impl_order_shap_network_modal.png}
+    \includegraphics[width=0.85\textwidth]{09_order_shap_network_modal.png}
     \caption{Order Diagnostic Modal: SHAP Feature Chart, Relational Node Chain, and Manager Verdict Logging}
     \label{fig:impl_order_shap_network_modal}
 \end{figure}
@@ -865,7 +865,7 @@ Figure~\ref{fig:impl_order_shap_network_modal} illustrates the deep-dive Order D
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{impl_batch_order_import_pipeline.png}
+    \includegraphics[width=0.85\textwidth]{06_batch_order_import_pipeline.png}
     \caption{Batch CSV Order Import Modal with Ingestion Column Validation and Real-Time Screening}
     \label{fig:impl_batch_import}
 \end{figure}
@@ -883,7 +883,7 @@ Predictive 90-day demand forecasting is implemented using Statsmodels seasonal A
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_arima_demand_forecast.png}
+    \includegraphics[width=0.95\textwidth]{10_arima_demand_forecast.png}
     \caption{90-Day Seasonal ARIMA Demand Forecasting Module with Confidence Interval Shading}
     \label{fig:impl_arima_chart}
 \end{figure}
@@ -899,7 +899,7 @@ To ensure the application remains non-blocking during model retraining, FastAPI 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_fullcalendar_scheduling.png}
+    \includegraphics[width=0.95\textwidth]{11_fullcalendar_scheduling.png}
     \caption{Interactive FullCalendar Demand Scheduling Grid Mapping Daily Predicted Order Quantities}
     \label{fig:impl_fullcalendar}
 \end{figure}
@@ -918,7 +918,7 @@ Inventory items within the \texttt{products} collection are categorized into ope
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_product_kmeans_clusters.png}
+    \includegraphics[width=0.95\textwidth]{12_product_kmeans_clusters.png}
     \caption{Product K-Means Clustering View with Segmented Percentage Bar and Cluster Badges}
     \label{fig:impl_product_clusters}
 \end{figure}
@@ -936,7 +936,7 @@ Client purchasing behaviors are grouped via K-Means ($K=4$) trained on standardi
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_client_rfm_segmentation.png}
+    \includegraphics[width=0.95\textwidth]{16_client_rfm_segmentation.png}
     \caption{Customer RFM Segmentation View Displaying K-Means Scatter Plot and Client Data Table}
     \label{fig:impl_client_rfm}
 \end{figure}
@@ -945,7 +945,7 @@ Figure~\ref{fig:impl_client_rfm} shows the Partner Segmentation screen at route 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_supplier_kmeans_segmentation.png}
+    \includegraphics[width=0.95\textwidth]{15_supplier_kmeans_segmentation.png}
     \caption{Supplier Performance K-Means Segmentation View (Strategic, Reliable, Underperforming Tiers)}
     \label{fig:impl_supplier_kmeans}
 \end{figure}
@@ -966,7 +966,7 @@ where $D_{\text{avg}}$ is mean daily demand, $\sigma_D$ is daily demand standard
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{impl_create_product_modal.png}
+    \includegraphics[width=0.85\textwidth]{13_create_product_modal.png}
     \caption{Create Product Modal Interface with Image Upload Preview and Category Autocomplete}
     \label{fig:impl_create_product}
 \end{figure}
@@ -982,7 +982,7 @@ Supplier performance is tracked dynamically in \texttt{GET /api/supplier/dashboa
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_supplier_otif_matrix.png}
+    \includegraphics[width=0.95\textwidth]{14_supplier_otif_matrix.png}
     \caption{Supplier Control Center Dashboard with Admin Switcher, Glassmorphic KPIs, and Orders Table}
     \label{fig:impl_supplier_otif}
 \end{figure}
@@ -1007,7 +1007,7 @@ The floating AI chatbot popup (\texttt{POST /api/chatbot/query}) is driven by a 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.70\textwidth]{impl_react_chatbot_query.png}
+    \includegraphics[width=0.70\textwidth]{17_react_chatbot_query.png}
     \caption{Embedded ReAct AI Assistant Popup Displaying Markdown Query Results and Action Triggers}
     \label{fig:impl_react_chatbot}
 \end{figure}
@@ -1023,7 +1023,7 @@ When the ReAct agent detects critical supply risks (e.g., supplier lead time del
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{impl_automated_email_alert.png}
+    \includegraphics[width=0.85\textwidth]{18_automated_email_alert.png}
     \caption{Automated Supplier Email Dispatch Confirmation Modal Triggered by ReAct Assistant}
     \label{fig:impl_email_alert}
 \end{figure}
@@ -1046,7 +1046,7 @@ The single-page frontend web application is implemented in \textbf{Angular} adhe
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{impl_angular_main_dashboard.png}
+    \includegraphics[width=0.95\textwidth]{04_angular_main_dashboard.png}
     \caption{Main Executive Control Dashboard with 8 KPI Metric Cards, AI Narrative Summary, and Alert Feed}
     \label{fig:impl_main_dash}
 \end{figure}
@@ -1066,7 +1066,7 @@ Below the KPI grid, an \textit{Executive AI Narrative Summary} card presents a n
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{impl_kpi_explanation_modal.png}
+    \includegraphics[width=0.75\textwidth]{05_kpi_explanation_modal.png}
     \caption{Interactive KPI Explanation Modal Displaying Definition, Formula, Calculation, and Benchmark Target}
     \label{fig:impl_kpi_modal}
 \end{figure}
@@ -1095,7 +1095,14 @@ To address these vulnerabilities structurally, a comprehensive \textbf{DevSecOps
 \label{fig:devsecops_pipeline}
 \end{figure}
 
-Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \textbf{four hermetic Security Gates}. Each gate explicitly conditions the execution of subsequent stages via the \texttt{needs} dependency directive, ensuring that compromised, unverified, or vulnerable code is halted immediately at the threshold of introduction.
+Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \textbf{four hermetic Security Gates}. Each gate explicitly conditions the execution of subsequent stages via the \texttt{needs} dependency directive, ensuring that compromised, unverified, or vulnerable code is halted immediately at the threshold of introduction. Figure~\ref{fig:devsecops_success} presents the nominal end-to-end execution in which all four gates complete successfully.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{devsecops1.png}
+    \caption{Successful End-to-End Execution of the Four-Gate DevSecOps Pipeline on GitHub Actions (Run \#17, 4m 59s)}
+    \label{fig:devsecops_success}
+\end{figure}
 
 \subsection{Gate 1: Pre-Commit Shift-Left Secret Detection (Gitleaks)}
 Credential leaks (API keys, JWT secrets, database connection strings, private certificates) represent one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} against incoming Git commits.
@@ -1118,11 +1125,33 @@ gitleaks detect --verbose --redact --log-opts="HEAD~1..HEAD" \
     --gitleaks-ignore-path .gitleaksignore
 \end{verbatim}
 
+Figure~\ref{fig:gate1_failure} shows a blocking Gate 1 execution in which Gitleaks identified a committed GitHub personal access token (rule \texttt{github-pat}), reported a Shannon entropy of $5.17$, and terminated the workflow with exit code 1 before any subsequent gate could start.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{devsecops secret detection.png}
+    \caption{Gate 1 Blocking Execution: Gitleaks Detects a Committed GitHub Personal Access Token and Terminates the Pipeline with Exit Code 1}
+    \label{fig:gate1_failure}
+\end{figure}
+
+\subsubsection{Data Leakage Incident and Credential Remediation}
+A security review of the Gitleaks baseline revealed a critical governance flaw. The initial \texttt{.gitleaksignore} file contained an exemption fingerprint for \texttt{BackEnd/.env}, masking a \textbf{real, high-entropy JWT signing key} that had been committed during the repository bootstrap. The same key was duplicated as a hardcoded fallback default in \texttt{app/core/config.py}, and the local environment file additionally contained an active SMTP application password. Because the repository is published remotely, deleting the file alone was insufficient: both credentials had to be considered compromised.
+
+The following remediation actions were applied:
+\begin{enumerate}
+    \item \textbf{Credential rotation:} A new 384-bit cryptographically random JWT signing key was generated, and the exposed SMTP application password was invalidated and replaced.
+    \item \textbf{Default removal:} The hardcoded fallback was deleted from \texttt{app/core/config.py}; \texttt{JWT\_SECRET\_KEY} is now a mandatory environment variable, so the application fails closed instead of silently signing tokens with a public value.
+    \item \textbf{Baseline revocation:} The fingerprint of the real secret was removed from \texttt{.gitleaksignore}. The ignore file now contains only the fingerprint of the deliberate synthetic CI test fixture, never a production credential.
+    \item \textbf{History sanitation:} Because the key remains reachable through historical Git objects even after deletion, the repository history is flagged for a coordinated purge (for example with \texttt{git filter-repo}) followed by a force-push and collaborator re-cloning.
+    \item \textbf{Preventive controls:} \texttt{BackEnd/.env} remains excluded by \texttt{.gitignore}, \texttt{.env.example} contains placeholders only, and any future high-entropy credential is blocked automatically by Gate 1.
+\end{enumerate}
+This incident demonstrates the correct operational rule for secret scanning: a baseline exemption may document a verified false positive or a synthetic test fixture, but it must \textbf{never} be used to silence a real credential.
+
 \subsection{Gate 2: Code SAST (Bandit) and Dependency SCA (pip-audit \& npm audit)}
 Gate 2 evaluates the internal syntactic integrity of the codebase and verifies the third-party software supply chain.
 
 \subsubsection{Static Application Security Testing (SAST) with Bandit}
-For the Python/FastAPI backend, \textbf{Bandit} inspects the Abstract Syntax Tree (AST) to identify Python security risks, including unescaped SQL/NoSQL command injections, insecure cryptographic primitives, unvetted input parsing, and overly permissive network interface bindings (\texttt{0.0.0.0}). Findings are exported using the standardized \textbf{SARIF} (Static Analysis Results Interchange Format) specification via bandit-sarif-formatter and uploaded directly to the GitHub Security Code Scanning tab for developer visibility.
+For the Python/FastAPI backend, \textbf{Bandit} inspects the Abstract Syntax Tree (AST) to identify Python security risks, including unescaped SQL/NoSQL command injections, insecure cryptographic primitives, unvetted input parsing, and overly permissive network interface bindings (\texttt{0.0.0.0}). Findings are exported using the standardized \textbf{SARIF} (Static Analysis Results Interchange Format) specification via bandit-sarif-formatter and uploaded directly to the GitHub Security Code Scanning tab for developer visibility. The step is configured as a \textbf{blocking control at MEDIUM and HIGH severity} (\texttt{bandit -ll}); LOW-severity observations remain visible in the SARIF report without halting delivery.
 
 \subsubsection{Software Composition Analysis (SCA) for Supply Chain Integrity}
 Third-party package vulnerabilities are mitigated through multi-ecosystem SCA scanning:
@@ -1150,6 +1179,15 @@ Angular Dependencies & SCA Supply Chain & npm audit & Recursive dependency tree 
 \end{tabularx}
 \end{table}
 
+Figure~\ref{fig:gate2_failure} captures a blocking Gate 2 execution. The \texttt{pip-audit} engine resolved an outdated \texttt{urllib3} release against the PyPA/OSV advisory feed, reported twelve known vulnerabilities, and aborted the job with exit code 1, preventing the vulnerable dependency set from reaching the test and containerization stages.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{devsecops sast and sca.png}
+    \caption{Gate 2 Blocking Execution: pip-audit Identifies Known Vulnerabilities in an Outdated \texttt{urllib3} Dependency and Aborts the Workflow}
+    \label{fig:gate2_failure}
+\end{figure}
+
 \subsection{Gate 3: Automated Testing and MLSecOps Guardrails (OWASP Top 10 for LLMs)}
 Gate 3 ensures functional correctness and enforces \textbf{MLSecOps} guardrails over the ReAct conversational AI assistant through automated \textbf{Pytest} suites (22 unit and integration tests).
 
@@ -1168,7 +1206,14 @@ To eliminate these risks, a dedicated security service (\texttt{security\_guardr
     \item \textbf{Email Dispatch Recipient Validation:} Validates vendor email recipients against verified domain patterns to prevent unauthorized automated data exfiltration via SMTP.
 \end{enumerate}
 
-Nine dedicated security tests in \texttt{test\_guardrails.py} execute in Gate 3 to mathematically guarantee the integrity of these safeguards before code advancement.
+Nine dedicated security tests in \texttt{test\_guardrails.py} execute in Gate 3 to mathematically guarantee the integrity of these safeguards before code advancement. Figure~\ref{fig:gate2_gate3_summary} shows the generated job summaries for the SAST/SCA and MLSecOps gates during a successful run.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{devsecops2.png}
+    \caption{Gate 2 and Gate 3 Job Summaries Reporting Successful SAST/SCA Analysis and MLSecOps Guardrail Verification}
+    \label{fig:gate2_gate3_summary}
+\end{figure}
 
 \subsection{Gate 4: Hardened Containerization and Image Vulnerability Auditing (Trivy)}
 Gate 4 containerizes the application into production images using \textbf{Docker Buildx} and conducts deep-layer vulnerability analysis via \textbf{Aquasecurity Trivy}.
@@ -1197,6 +1242,15 @@ Once built, container images are scanned by Trivy for OS-level vulnerabilities (
     exit-code: "1"
     severity: "CRITICAL,HIGH"
 \end{verbatim}
+
+Figure~\ref{fig:gate4_summary} presents the Gate 4 job summary, confirming that both hardened images were built and scanned and that the backend executes as non-root UID 10001.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{devsecops3.png}
+    \caption{Gate 4 Job Summary Confirming Hardened Backend and Frontend Container Builds with Trivy Image Scanning}
+    \label{fig:gate4_summary}
+\end{figure}
 
 \subsection{Nginx Reverse Proxy Hardening and HTTP Security Response Headers}
 At the network perimeter, the \textbf{Nginx} reverse proxy enforces Defense in Depth by injecting hardened HTTP response headers mitigating common OWASP Top 10 web vulnerabilities, as summarized in Table~\ref{tab:http_headers}.
@@ -1384,7 +1438,7 @@ Table~\ref{tab:devsecops_results} summarizes the quantitative verification metri
 \toprule
 \textbf{Security Gate} & \textbf{Inspection Domain} & \textbf{Tooling Engine} & \textbf{Duration} & \textbf{Verification Status} \\
 \midrule
-\textbf{Gate 1} & Secret Leak Detection & Gitleaks v8.24.0 & 8s & \textbf{Clean (0 Leaks)} \newline Shannon entropy \& baseline applied \\
+\textbf{Gate 1} & Secret Leak Detection & Gitleaks v8.24.0 & 8s & \textbf{Clean (0 active leaks)} \newline Real key rotated, baseline revoked \\
 \addlinespace
 \textbf{Gate 2} & SAST \& SCA Analysis & Bandit, pip-audit, npm & 42s & \textbf{Passed (0 CVEs)} \newline SARIF uploaded to GitHub Security \\
 \addlinespace
@@ -1396,15 +1450,15 @@ Table~\ref{tab:devsecops_results} summarizes the quantitative verification metri
 \end{table}
 
 \subsubsection{Resilience Validation via Controlled Failure Injection}
-To empirically demonstrate that the pipeline actively halts vulnerable artifacts rather than operating as passive monitoring, intentional security defects were introduced into the code repository:
+To empirically demonstrate that the pipeline actively halts vulnerable artifacts rather than operating as passive monitoring, intentional security defects were introduced into the code repository. The two blocking executions preserved as evidence are shown in Figure~\ref{fig:gate1_failure} (Gate 1) and Figure~\ref{fig:gate2_failure} (Gate 2):
 \begin{enumerate}
-    \item \textbf{Gate 1 Secret Leak Trigger:} An active personal access token format with Shannon entropy $H(X) = 5.17$ was committed. Gitleaks immediately triggered rule \texttt{github-pat}, terminated the step with exit code 1, and skipped Gates 2, 3, and 4.
-    \item \textbf{Gate 2 Vulnerable Dependency Trigger:} A package with known CVEs  was injected into \texttt{BackEnd/requirements.txt}. The \texttt{pip-audit} engine flagged active vulnerabilities (CVE-2021-33503, CVE-2023-43804, CVE-2023-45803, CVE-2024-37891) and halted the workflow.
-    \item \textbf{Gate 3 MLSecOps Logic Trigger:} An intentional assertion failure was injected into the prompt injection validation suite in \texttt{test\_guardrails.py}. Pytest failed with non-zero exit code, confirming that broken guardrails block containerization.
-    \item \textbf{Gate 4 Insecure Container Trigger:} A container built with unpatched Debian base packages was scanned with \texttt{exit-code: "1"}. Trivy detected the operating system CVEs and halted publication.
+    \item \textbf{Gate 1 Secret Leak Trigger:} An active personal access token format with Shannon entropy $H(X) = 5.17$ was committed. Gitleaks immediately triggered rule \texttt{github-pat}, terminated the step with exit code 1, and skipped Gates 2, 3, and 4 (Figure~\ref{fig:gate1_failure}).
+    \item \textbf{Gate 2 Vulnerable Dependency Trigger:} An outdated \texttt{urllib3} release was injected into the Python dependency graph. The \texttt{pip-audit} engine flagged twelve active vulnerabilities from the PyPA/OSV advisory database and halted the workflow before test execution (Figure~\ref{fig:gate2_failure}).
+    \item \textbf{Gate 3 MLSecOps Logic Trigger:} An intentional assertion failure was injected into the prompt injection validation suite in \texttt{test\_guardrails.py}. Pytest failed with a non-zero exit code (workflow run \texttt{34128011777}), confirming that broken guardrails block containerization.
+    \item \textbf{Gate 4 Insecure Container Trigger:} A container built with unpatched Debian base packages was scanned with \texttt{exit-code: "1"}. Trivy detected the operating system CVEs and halted publication (workflow run \texttt{34137250771}).
 \end{enumerate}
 
-These empirical tests prove that the DevSecOps architecture provides complete, shift-left protection across the entire application lifecycle.
+These empirical tests prove that the DevSecOps architecture provides complete, shift-left protection across the entire application lifecycle, while the successful run summaries in Figure~\ref{fig:gate2_gate3_summary} and Figure~\ref{fig:gate4_summary} document the nominal post-remediation state.
 
 \section{Discussion / System Limitations}
 
