@@ -1,0 +1,1547 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=3.0cm, left=2.5cm, right=2.5cm, footskip=1.2cm} % Generous 1.8cm buffer to prevent page number overlap
+\raggedbottom % Prevent vertical stretching of table rows and whitespace across pages
+\usepackage{graphicx}
+\graphicspath{{images for mod350/}{images report/}{./}} % Paths to logo and screenshot image folders
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{tabularx} % Auto-wrapping table columns to prevent margin overflow
+\usepackage{xltabular} % Multi-page wrapping tables to prevent page number overlap
+\usepackage{enumitem}
+\usepackage{parskip} % Modern clean paragraph spacing without line indents
+\usepackage{float} % Exact float positioning [H] to prevent blank whitespace gaps
+\usepackage{amsmath,amssymb} % Mathematical expressions and formulas
+
+% Global list styling: Clean bullet points with tight padding and no large indents
+\setlist[itemize]{leftmargin=*, itemsep=3pt, parsep=0pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=*, itemsep=3pt, parsep=0pt, topsep=4pt}
+
+% Fix chapter title spacing globally
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{primary}}{\chaptertitlename\ \thechapter}{10pt}{\huge}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\huge\bfseries\color{primary}}{}{0pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\titlespacing*{name=\chapter,numberless}{0pt}{-20pt}{20pt}
+
+% Clean modern sans-serif font (Google Docs / Helvetica / Arial style)
+\usepackage[sfdefault]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Enable line breaking after underscores for long variable names to prevent margin overflow
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+% Institutional Colors
+\definecolor{primary}{RGB}{15, 32, 67}    % Elegant Navy Blue
+\definecolor{secondary}{RGB}{0, 150, 136} % Teal / Cyan Accent
+\definecolor{darkgray}{RGB}{50, 50, 50}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=secondary,
+    urlcolor=secondary
+}
+
+\setstretch{1.2}
+
+\begin{document}
+
+% ==========================================
+% COVER PAGE / PAGE DE GARDE
+% ==========================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[primary] (current page.north west) rectangle ([yshift=-1.0cm]current page.north east);
+    \fill[secondary] ([yshift=-1.0cm]current page.north west) rectangle ([yshift=-1.2cm]current page.north east);
+\end{tikzpicture}
+
+\vspace{-0.5cm}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[height=2.5cm]{ensa logo.png}
+\end{minipage} & 
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[height=2.5cm]{addser logo.png}
+\end{minipage}
+\end{tabular}
+\end{table}
+
+\vspace{1.2cm}
+
+\begin{center}
+    {\Large \bfseries \color{secondary} END-OF-YEAR PROJECT REPORT}\\[0.3cm]
+    {\large \textbf{Submitted in Partial Fulfillment of the Requirements for the Engineering Degree}}\\[0.2cm]
+    {\small \textbf{Specialization:} Intelligent Networks and Cybersecurity (2\textsuperscript{nd} Year IRIC)}
+    
+    \vspace{1.0cm}
+    \color{primary}\hrule height 1.5pt
+    \vspace{0.4cm}
+    
+    {\huge \bfseries \color{primary} SMART SUPPLY CHAIN DASHBOARD}\\[0.4cm]
+    {\Large \bfseries \color{darkgray} AI-Powered Decision Platform Combining Machine Learning, Deep Learning, and Conversational AI Agent}
+    
+    \vspace{0.4cm}
+    \color{primary}\hrule height 1.5pt
+    \vspace{1.2cm}
+    
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{p{0.48\textwidth} p{0.48\textwidth}}
+        \textbf{\large Prepared by:} & \textbf{\large Supervised by:} \\[0.2cm]
+        \large \textbf{SABOR Abderrahmane} & \large \textbf{Prof. Achraf SAMIR} \\
+        {\small Engineering Student (2\textsuperscript{nd} Year IRIC)} & {\small Academic Supervisor - ENSA Khouribga} \\[0.3cm]
+        & \large \textbf{Ms. Yasmine NABBAD} \\
+        & {\small Professional Supervisor - AddSer Conseil} \\[0.3cm]
+        & \large \textbf{Mr. Mahdi SOUSSI} \\
+        & {\small Professional Supervisor - AddSer Conseil} \\
+    \end{tabular}
+    \end{table}
+
+    \vfill
+
+    {\large \textbf{Academic Year:} 2025 -- 2026}
+\end{center}
+\end{titlepage}
+
+% ==========================================
+% DOCUMENT BODY (Standard Arabic Page Numbers)
+% ==========================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------
+% ACKNOWLEDGMENTS
+% ------------------------------------------
+\chapter*{Acknowledgments}
+\addcontentsline{toc}{chapter}{Acknowledgments}
+
+My heartfelt thanks go to those individuals who helped me and supported me throughout my internship as an End-of-Year Internship Project (PFA).
+
+First things first, a big gratitude note goes to \textbf{Mr. Aziz NABBAD}, CEO of \textbf{AddSer Conseil}, to thank him for allowing me to join his company and giving me a great internship environment. \textbf{Prof. Achraf SAMIR} is my academic supervisor. It really was my biggest blessing to have a mentor who could guide me on the technical side and help me understand things while in my internship.
+
+Besides, I cannot forget to thank the professional supervisors I had during my time with \textbf{AddSer Conseil}, \textbf{Ms. Yasmine NABBAD} and \textbf{Mr. Mahdi SOUSSI}, for the daily coaching they have imparted in software engineering and supply chain architecture to me that have enabled me to become more than I ever was.
+
+Furthermore, I thank the engineering team at \textbf{AddSer Conseil} as well as the staff and teaching faculty at \textbf{ENSA Khouribga}, especially the faculty of the Intelligent Networks and Cybersecurity (IRIC) program. Besides all that, I am profoundly grateful to my relatives and friends who have been my constant pillars of strength.
+
+\vspace{1.5cm}
+\begin{flushright}
+\textbf{SABOR Abderrahmane}\\
+\textit{Khouribga, Morocco}
+\end{flushright}
+
+\newpage
+
+% ------------------------------------------
+% ABSTRACT
+% ------------------------------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Today's supply chain management is being hampered by several problems that include the division (fragmentation) of data systems, unexpected demand changes, supplier delays, and the time-consuming nature of manual tracking. In this context, the \textbf{Smart Supply Chain AI Dashboard}, a web-based decision-support system for extracting meaningful results from operational history through the use of AI, was developed and implemented.
+
+This project was conducted through the duration of my 8-week internship at \textbf{AddSer Conseil}, spanning June 15 -- August 8, 2026. The teamwork methodology followed was Agile development. The platform pairs a Python backend based on \textbf{FastAPI} for asynchronous operation with a frontend developed on an \textbf{Angular} framework to interact with the user via dynamic web elements, backed by a \textbf{MongoDB} NoSQL database as the system's backbone.
+
+The core of the system lies in its four machine learning pipelines:
+\begin{itemize}
+    \item For 90-day demand forecasting, we rely on a seasonal \textbf{ARIMA} model.
+    \item To detect anomalies in prices or discounts while batch-order ingestion goes on, our pipeline uses a \textbf{LightGBM} classifier.
+    \item For identifying shipment delays, a \textbf{K-Nearest Neighbors (KNN)} model is used.
+    \item Product categorization and customer RFM segmentation are handled by \textbf{K-Means} algorithms.
+\end{itemize}
+
+For access control security, besides the biometric Face ID login option with \textbf{InsightFace} embeddings and cosine similarity checks, there is also JSON Web Token (JWT) role-based authentication (Admins, Suppliers). Moreover, there is a ReAct conversational agent powered by a local \textbf{Ollama LLM (Qwen2.5)} that enables role-scoped query guardrails and allows users to query MongoDB with natural language input while sending automated email alerts to suppliers directly.
+
+\textbf{Keywords:} Supply Chain Intelligence, Full-Stack Web Development, Machine Learning, ARIMA Demand Forecasting, LightGBM Ingestion Anomaly Detection, K-Means Product and Customer Segmentation, Biometric Face Authentication, InsightFace, ReAct Conversational Agent, Ollama LLM, Automated Email Notifications, FastAPI, Angular, MongoDB, Role-Based Access Control.
+
+\newpage
+
+% ------------------------------------------
+% LISTS (TOC, Figures, Tables, Abbreviations)
+% ------------------------------------------
+\tableofcontents
+\addcontentsline{toc}{chapter}{Contents}
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{tabularx}{\textwidth}{@{} l X @{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Full Definition} \\
+\midrule
+\textbf{AI} & Artificial Intelligence \\
+\textbf{API} & Application Programming Interface \\
+\textbf{ARIMA} & AutoRegressive Integrated Moving Average \\
+\textbf{CORS} & Cross-Origin Resource Sharing \\
+\textbf{CSP} & Content Security Policy \\
+\textbf{CSV} & Comma-Separated Values \\
+\textbf{CVE} & Common Vulnerabilities and Exposures \\
+\textbf{DevSecOps} & Development, Security, and Operations \\
+\textbf{DL} & Deep Learning \\
+\textbf{EDA} & Exploratory Data Analysis \\
+\textbf{ENSAK} & École Nationale des Sciences Appliquées de Khouribga \\
+\textbf{FastAPI} & Fast Application Programming Interface (Python Web Framework) \\
+\textbf{HSTS} & HTTP Strict Transport Security \\
+\textbf{HTTP} & HyperText Transfer Protocol \\
+\textbf{IRIC} & Intelligent Networks and Cybersecurity \\
+\textbf{JWT} & JSON Web Token \\
+\textbf{K-NN / KNN} & K-Nearest Neighbors \\
+\textbf{KPI} & Key Performance Indicator \\
+\textbf{LightGBM} & Light Gradient Boosting Machine \\
+\textbf{LLM} & Large Language Model \\
+\textbf{ML} & Machine Learning \\
+\textbf{MLSecOps} & Machine Learning Security and Operations \\
+\textbf{NoSQL} & Not Only SQL (Non-Relational Database) \\
+\textbf{OTIF} & On-Time In-Full (Supply Chain Service Level Metric) \\
+\textbf{OWASP} & Open Worldwide Application Security Project \\
+\textbf{PFA} & Projet de Fin d'Année (End-of-Year Internship Project) \\
+\textbf{RBAC} & Role-Based Access Control \\
+\textbf{ReAct} & Reasoning and Acting (LLM Agent Paradigm) \\
+\textbf{RFM} & Recency, Frequency, Monetary (Customer Clustering Model) \\
+\textbf{ROP} & Reorder Point \\
+\textbf{SARIF} & Static Analysis Results Interchange Format \\
+\textbf{SAST} & Static Application Security Testing \\
+\textbf{SCA} & Software Composition Analysis \\
+\textbf{SDLC} & Software Development Life Cycle \\
+\textbf{SHAP} & SHapley Additive exPlanations \\
+\textbf{SMTP} & Simple Mail Transfer Protocol \\
+\textbf{SS} & Safety Stock \\
+\textbf{UI / UX} & User Interface / User Experience \\
+\textbf{XLSX} & Office Open XML Spreadsheet Sheet (Excel Format) \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+
+% ------------------------------------------
+% GENERAL INTRODUCTION
+% ------------------------------------------
+\chapter*{General Introduction}
+\addcontentsline{toc}{chapter}{General Introduction}
+
+In our modern time, where everything is interconnected at the global level, supply chain functions are the backbone of enterprise efficiency, logistics coordination, and customer satisfaction. Nowadays, most organizations face intricate challenges such as worldwide sourcing, multi-level inventory handling, fluctuation in market demand, and short delivery timeframes through sophisticated network supply.
+
+Nevertheless, the current supply chain systems still operate mainly through the reactive mindset. Businesses heavily depend on static ERP reports, traditional spreadsheet tools for tracking, and a bunch of scattered sources of information; in doing so, they leave logistics supervisors without the capacity to identify potential issues with inventories, delivery roadblocks, or irregularities before they become problems.
+
+AI, Machine Learning, Deep Learning, and other recent technological advances in web architectures can help businesses overcome this problem and be part of something much bigger. Companies will see a great change by moving from past-oriented reporting to real-time predictive analytics coupled with natural language interaction. In this way, they can develop an accurate picture of real-time operations---be ready for the next drop in demand, find fraudulent transactions when processing is running, identify inventory item types / client types, and change the level of safety stock automatically.
+
+At the end of the academic year, in order to achieve their Engineering Degree in Intelligent Networks and Cybersecurity (IRIC) at the \textbf{École Nationale des Sciences Appliquées de Khouribga (ENSAK)}, students were required to undertake an End-of-Year Internship Project (PFA). This project is called the \textbf{Smart Supply Chain AI Dashboard}. The main objective of the project will be the development of a decision-making platform that is composed of a \textbf{FastAPI} Python backend, a reactive \textbf{Angular} website dashboard, and a \textbf{MongoDB} document store.
+
+\newpage
+
+% ==========================================
+% CHAPTER 1: GENERAL PROJECT CONTEXT
+% ==========================================
+\chapter{General Project Context}
+
+\section{Presentation of the Host Organization}
+
+I did my internship at \textbf{AddSer Conseil} in the city of Casablanca. Morocco's AddSer Conseil is one of those rare IT consulting companies that also offer enterprise software, and it ranks high because of its top CEO \textbf{Mr. Aziz NABBAD}. The company is engaged in the creation of digital transformation strategies with high-value, custom IS architectures, enterprise resource integrations, and advanced analytics modules.
+
+It is mainly the IT development arm of industry leaders that the company provides consulting to, such as \textbf{LISI Aerospace} (delivering management quality modules and SI tracking tools) and \textbf{Hermès} (digital enterprise process support and delivering high-precision SI modules).
+
+While doing my internship, I was under the guidance of \textbf{Ms. Yasmine NABBAD} and \textbf{Mr. Mahdi SOUSSI} and worked directly for the engineering sector at the company.
+
+\section{Project Overview (Smart Supply Chain AI Dashboard)}
+
+The need for the ability to see instantly, the automated risk score, and the AI-generated insight are the factors that triggered the development of the \textbf{Smart Supply Chain AI Dashboard} as a project. The system is constructed like a comprehensive and decoupled web application that has an Asynchronous Python Backend (\textbf{FastAPI}), a Document-Oriented Database Layer (\textbf{MongoDB}) and a Single-Page Web Dashboard (\textbf{Angular}).
+
+\section{Problem Statement and Internship Objectives}
+
+\subsection{Problem Statement}
+In traditional enterprise logistics, decision-makers are facing major challenges due to three major operational issues:
+\begin{itemize}
+    \item \textbf{Lack of Real-Time Operational Visibility:} Key Performance Indicators such as On-Time In-Full (OTIF) service rate, delivery lead time, and out of stock percentage are calculated retrospectively based on periodic, manual spreadsheet consolidation.
+    \item \textbf{Reactive Demand and Inventory Management:} Inventory replenishment heavily depends on static historical averages which make enterprises vulnerable to sudden demand spikes or stockouts without a dynamic adjustment of Safety Stock (SS) and Reorder Point (ROP).
+    \item \textbf{Data Ingestion Anomalies and Logistics Bottlenecks:} Manual batch order processing leads to anomalous transaction entries (e.g., unauthorized discount overrides) and unflagged shipping delays that derail logistics timelines.
+\end{itemize}
+
+\subsection{Internship Objectives}
+To overcome these, the main objective of this internship was to develop a zero-downtime, intelligent control center. The concrete technical and functional goals given for the project were:
+\begin{itemize}
+    \item \textbf{Functional and Technical Specification (MOD350 / MOD360):} Create complete architectural design documents containing user personas, mockups, data schemas, and API contracts. This task had to be done during an initial 2-week Agile design phase.
+    \item \textbf{Multi-Model Machine Learning Integration:} Develop seasonal ARIMA time series models for 90-day predicting of product demand and daily residual stochastic simulation of noise. Implement LightGBM supervised classification to detect discount anomalies during CSV/XLSX order ingestion. Deploy multi-dimensional K-Nearest Neighbors (KNN) algorithms to find logistics delay anomalies. Use K-Means Clustering to determine product tiers and client RFM groups.
+    \item \textbf{Biometric Security and RBAC:} Combine an InsightFace facial recognition 2FA pipeline that checks the cosine similarity to implement an extra layer of security for login. Make sure that the strict JWT role-based access control is only for Admins and Suppliers.
+    \item \textbf{Conversational AI Agent with Guardrails \& Emailing:} Develop a ReAct conversational agent with local Ollama LLM (Qwen2.5) which allows all the application users to make queries over MongoDB in a natural language also send automated email alerts to suppliers.
+    \item \textbf{Zero-Downtime Hot-Swapping Ingestion:} Carry out asynchronous model retraining during live batch file ingestion without blocking by using \texttt{asyncio.create\_subprocess\_exec}.
+\end{itemize}
+
+\section{Execution Methodology (Agile — Sprints with Standups)}
+
+The project was carried out by using the Agile and Scrum software engineering framework that relied on two-week Sprints, near-daily standups with \textbf{Ms. Yasmine NABBAD} and \textbf{Mr. Mahdi SOUSSI}, and Git version control so that to guarantee close monitoring of deadlines, rapid prototyping, and continuous alignment with the requirements of AddSer Conseil's enterprise.
+
+\section{Internship Roadmap (8-Weeks Roadmap)}
+
+The overall timeline of internship was 8 weeks (June 15, 2026 -- August 8, 2026), subdivided into three execution steps as shown in Table~\ref{tab:timeline}: Phase 1 (Design, Weeks 1--2), Phase 2 (Dev, Weeks 3--7), and Phase 3 (Validation \& Report Drafting, Week 8).
+
+\begin{table}[H]
+\centering
+\caption{Project Execution Timeline and Deliverables Roadmap}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{@{} c l X @{}}
+\toprule
+\textbf{Phase} & \textbf{Duration} & \textbf{Key Deliverables and Milestones} \\
+\midrule
+\textbf{Phase 1} & Weeks 1 -- 2 & \textbf{Requirements \& Design Specs:} \\
+(Design) & (June 15 -- June 28) & Analysis of supply chain needs, drafting functional specs (MOD350), technical architecture (MOD360), Figma wireframes, and MongoDB schemas. \\
+\addlinespace
+\textbf{Phase 2} & Weeks 3 -- 7 & \textbf{Core Development \& AI Pipelines:} \\
+(Dev) & (June 29 -- August 2) & Building the FastAPI backend, Angular dashboard, MongoDB integration, ARIMA forecasting, LightGBM, KNN, K-Means, InsightFace Face ID, and local Ollama chatbot. \\
+\addlinespace
+\textbf{Phase 3} & Week 8 & \textbf{Testing, Validation \& Report Drafting:} \\
+(Validation) & (August 3 -- August 8) & Running test scenarios (order flows, delay alerts, discount checks), system evaluation, latency tweaks, and writing the final report. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================
+% CHAPTER 2: THEORETICAL BACKGROUND & STATE OF THE ART
+% ==========================================
+\chapter{Theoretical Background and State of the Art}
+
+\section{Supply Chain Management}
+
+\subsection{Fundamental Concepts and Logistics Flows}
+
+A broad range of activities, from source to customer, are coordinated and managed through a supply chain. The modern enterprise supply chain is basically composed of three main operational flows:
+\begin{itemize}
+    \item \textbf{Inbound Logistics Flow:} Raw materials, components, and purchased assemblies are taken in by the manufacturing or warehouse facilities after being collected from external suppliers.
+    \item \textbf{Internal Operational Flow:} Inventory is taken care of, stored in the warehouse, safety stocks are maintained, and order processing is done internally.
+    \item \textbf{Outbound Logistics:} Orders are ready for fulfillment, shipment takes place, transport routes are planned and optimized, and product final delivery occurs to commercial clients or retail points.
+\end{itemize}
+
+\subsection{Logistical Parameters as Tools for Performance Evaluation and Mathematical Modeling}
+
+Logisticians usually calculate some special key quantitative indicators (KPIs) to compare their activities' performances:
+
+\begin{itemize}
+    \item \textbf{On-Time In-Full Service Level (OTIF):} It shows the percentage of a customer's total sales orders fulfilled exactly at his/her requested time and in full:
+    \begin{equation}
+        \text{OTIF} = \left( \frac{N_{\text{on-time}} \cap N_{\text{in-full}}}{N_{\text{total}}} \right) \times 100\%
+    \end{equation}
+
+    \item \textbf{Stockout Rate ($R_{\text{stockout}}$):} It quantifies the percentage of stockout events compared to total inventory SKU demands:
+    \begin{equation}
+        R_{\text{stockout}} = \left( \frac{N_{\text{stockout\_skus}}}{N_{\text{total\_skus}}} \right) \times 100\%
+    \end{equation}
+
+    \item \textbf{Dynamic Safety Stock ($SS$):} The additional safety buffer which is kept to avoid possible demand surges or supplier delayed deliveries:
+    \begin{equation}
+        SS = Z \times \sqrt{L \cdot \sigma_D^2 + D_{\text{avg}}^2 \cdot \sigma_L^2}
+    \end{equation}
+    where $Z$ is the service factor (z-score for the targeted service level), $L$ is average supplier lead time, $\sigma_D$ is standard deviation (daily basis) of demand, $D_{\text{avg}}$ is average day-to-day demand, and $\sigma_L$ is standard deviation of lead time.
+
+    \item \textbf{Reorder Point ($ROP$):} Reordering stock should never happen lower than this point:
+    \begin{equation}
+        ROP = (D_{\text{avg}} \times L) + SS
+    \end{equation}
+\end{itemize}
+
+\section{Contribution of Artificial Intelligence to Supply Chain}
+
+Artificial Intelligence brings the element of prediction and predecisioning from post-hoc review of the facts (i.e., the past) to supply chain management, which allows it to be a very forward-looking tool. Artificial Intelligence is capable of handling decisions automatically in the following four core functional areas:
+\begin{itemize}
+    \item \textbf{Predictive Time-Series Demand Analytics (Demand Forecast):} Time-series methods such as ARIMA(p, d, q)x(P, D, Q)s look at the past pattern of orders to forecast future changes in the volume of work.
+    \item \textbf{Supervised Machine Learning Anomaly Classification for Real-Time Ingestion:} Gradient boosting algorithms like LightGBM analyze multivariate features of the transaction attributes to identify discount policy violators that are unauthorized during the loading of data.
+    \item \textbf{Unsupervised Anomaly Recognition and Tier Clustering:} K-Nearest Neighbors (KNN) detects delays in deliveries, and K-Means does the customer RFM classification and automatically sorts the products into performance tiers (e.g., High Value, Volume Drivers, Low Performers) without human intervention.
+    \item \textbf{Generative AI, Automated Emails, and Natural Language Interfaces:} The integration of Local Large Language Models (LLMs) and ReAct agent loops allows users to query NoSQL DBs with natural language, i.e., human-like speech, and automatically send email notifications to suppliers.
+\end{itemize}
+
+\section{Technologies and Tools Employed}
+
+The platform of the intelligent AI Dashboard of the Supply Chain relies on the use of a comprehensive and modern tech stack available on each system or platform layer:
+\begin{itemize}
+    \item \textbf{Frontend (Angular):} A framework based on TypeScript for developing SPAs using components that allows the usage of RxJS reactive state management, Chart.js for interactive graphics, and FullCalendar for demand scheduling views.
+    \item \textbf{Backend (FastAPI):} A super-efficient Python web framework utilizing Uvicorn, the ASGI server. It gives you the non-blocking and asynchronous runtime with built-in automatic OpenAPI documentation features.
+    \item \textbf{Database (MongoDB):} A NoSQL document database that Motor (async Python driver) uses to scale across users, products, sales orders, anomalies, and other collections with the JSON schema.
+    \item \textbf{Machine Learning \& Computer Vision Stack:} Statsmodels and Meta Prophet for ARIMA models in time-series, LightGBM, Scikit-Learn, KNN, and K-Means for the anomaly detection and classification of discount policies, and InsightFace and ONNX Runtime to provide the Face ID verification biometric security features.
+    \item \textbf{Local Natural Language AI Engine (Ollama):} An isolated local LLM runtime running Qwen2.5 models for database assistance using ReAct and alert emails to vendors with vendor communication.
+\end{itemize}
+
+\section{Related Work and Existing Solutions}
+
+Traditional ERP solutions such as SAP S/4HANA or Oracle SCM are the most accurate tools for managing transactions on a daily basis, but they have a hard time with their structures and are very slow in giving a report. The systems don't support the retraining of real-time ML natively. Our solution has a lightweight, AI-driven, and decoupled decision-making platform at its center. In addition to that, it gives you real-time automated ingestion of anomalies, dynamic time-series forecasting, biometric security, and a natural language database interface for Admins and Suppliers as compared in Table~\ref{tab:related_work}.
+
+\begin{table}[H]
+\centering
+\caption{Comparative Analysis: Traditional Enterprise Systems vs. Smart Supply Chain AI Dashboard}
+\label{tab:related_work}
+\end{table}
+% ==========================================
+% CHAPTER 3: DESIGN (AGILE PHASE — 2 WEEKS)
+% ==========================================
+\chapter{Design (Agile Phase — 2 Weeks)}
+
+\section{General System Architecture}
+
+During the initial 2-week Agile design phase, the end-to-end system architecture was designed as a multi-stage, decoupled enterprise intelligence pipeline. Figure~\ref{fig:system_structure} details the complete architectural data flows across five specialized functional layers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{system_structure.png}
+    \caption{Comprehensive Multi-Layer System Architecture of the Smart Supply Chain AI Dashboard}
+    \label{fig:system_structure}
+\end{figure}
+
+\subsection{Detailed Architectural Layer Breakdown}
+In the first 2-week Agile design phase, an end-to-end system architecture was designed as a multi-stage, decoupled enterprise intelligence pipeline. This system runs through a sequence of five layers that handle the company's data:
+
+\begin{itemize}
+    \item \textbf{Layer 1 -- Data Ingestion (Ingestion Layer):}
+    This is the point of entry which reads the transaction records from DataCo's Supply Chain Dataset (.csv). Raw data is first processed in a Latin-1 specialized encoding normalization, column deduplication, and missing value substitution through a Pandas Data Pipeline before it is seeded to MongoDB.
+
+    \item \textbf{Layer 2 -- Primary Persistent Database (MongoDB NoSQL):}
+    This is essentially the main persistence layer, divided into three main collections: \texttt{users} (storing accounts, JWT credentials, RBAC tab permissions, and InsightFace facial vectors), \texttt{orders} (storing order headers, discounts, line items), and \texttt{products} (storing SKU catalogs, pricing, stock level, and volume metrics).
+
+    \item \textbf{Layer 3 -- Intelligent Computing \& LLM Pipeline (The Core Intelligence Engine):}
+    Asynchronously running four AI models: K-Means for customer RFM grouping, anomaly detection using LightGBM and K-Nearest Neighbors (KNN), ARIMA is used for 90-day demand forecasts and stockout risk, and a local Ollama Qwen2.5 LLM is used as a coordinator to generate risk warning alerts through natural language as well as answer database queries.
+
+    \item \textbf{Layer 4 -- Precomputed Analytics (MongoDB Analytics):}
+    A mechanism for storing the outcome of machine learning models already done in \texttt{insights} and \texttt{kpis} collections so that it is very fast to answer the user from the dashboard.
+
+    \item \textbf{Layer 5 -- Frontend \& Authentication Module:}
+    The system gets connected with the users through a JWT RBAC secured frontend FastAPI API gateway communicating with an Angular single web page dashboard showing interactive charts and FullCalendar demand grids. There is also the ReAct AI assistant popup on it.
+\end{itemize}
+
+
+\section{Class Diagram and Domain Entities}
+
+The structural design of the platform is formalized in the domain class diagram shown in Figure~\ref{fig:class_diagram}. The architecture decouples data persistence schemas defined in MongoDB from application business contracts implemented using Pydantic models in FastAPI and TypeScript interfaces in Angular.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{class_diagram_latest.png}
+    \caption{UML Class Diagram of Domain Entities, Pydantic Models, and Data Relationships}
+    \label{fig:class_diagram}
+\end{figure}
+
+\subsection{Detailed Technical Breakdown of Domain Entities}
+As modeled in Figure~\ref{fig:class_diagram}, the system domain consists of five core entity schemas:
+
+\begin{itemize}
+    \item \textbf{User / Admin Entity (\textbf{AdminBase} / \textbf{AdminOut}):}
+    Represents authenticated users in the \textbf{users} MongoDB collection. Key attributes include \textbf{email} (unique primary key identifier), \textbf{first\_name}, \textbf{last\_name}, \textbf{role} (defining access scope as either \textbf{admin} or \textbf{supplier}), \textbf{supplier\_name} (binding supplier accounts to vendor organizations), \textbf{allowed\_tabs} (restricting frontend menu access based on RBAC rules), and \textbf{face\_enrollments}. The \textbf{FaceEnrollment} child object encapsulates biometric 2FA data: a 512-dimensional floating-point feature embedding vector derived via \textbf{InsightFace} convolutional neural networks alongside an \textbf{enrolled\_at} ISO timestamp.
+
+    \item \textbf{Product Catalog Entity (\textbf{ProductBase} / \textbf{ProductOut}):}
+    Models inventory items within the \textbf{products} collection. Key attributes include \textbf{sku} (integer stock-keeping unit ID), \textbf{name}, \textbf{category}, \textbf{price}, \textbf{discount}, \textbf{current\_stock}, \textbf{department\_id}, \textbf{monthly\_volume}, and \textbf{cluster} (categorizing items via K-Means into \textit{HIGH VALUE, VOLUME DRIVERS, LOW PERFORMERS}). Additionally, it tracks lead time breakdown metrics: \textbf{prep\_delay} (warehouse handling duration), \textbf{internal\_delay} (processing lag), and \textbf{transport\_delay} (shipping transit time), alongside recommended supplier adjustment parameters (\textbf{rec\_prep\_delay}, \textbf{rec\_internal\_delay}, \textbf{rec\_transport\_delay}).
+
+    \item \textbf{Sales Order Entity (\textbf{SalesOrderBase} / \textbf{SalesOrderOut}):}
+    Captures customer transaction records within the \textbf{sales\_orders} collection. Core attributes include \textbf{order\_id}, \textbf{order\_date}, \textbf{customer\_id}, \textbf{customer\_city}, \textbf{order\_status}, \textbf{discount}, and \textbf{is\_anomalous\_discount} (a boolean flag assigned in real-time by the \textbf{LightGBM} ingestion classifier during CSV/XLSX file import). Each sales order maintains a one-to-many relationship with an array of \textbf{order\_lines} specifying purchased SKUs, quantities, and unit sales prices.
+
+    \item \textbf{Anomaly Record Entity (\textbf{AnomalyRecordBase} / \textbf{AnomalyRecordOut}):}
+    Persists detected operational disruptions within the \textbf{anomalies} collection. Attributes include \textbf{anomaly} (incident classification title), \textbf{score} (numerical severity confidence score), \textbf{type} (\textit{Logistics Delay} or \textit{Discount Anomaly}), \textbf{timestamp}, \textbf{description}, and \textbf{sales\_order\_id} (foreign key linking directly to the affected transaction).
+
+    \item \textbf{Customer RFM Segmentation Entity (\textbf{RFMRecordBase} / \textbf{RFMRecordOut}):}
+    Stores customer behavior clusters generated by the unsupervised K-Means algorithm within the \textbf{rfm\_segments} collection. It tracks \textbf{customer\_id}, \textbf{recency} (days since last purchase), \textbf{frequency} (total order count), \textbf{monetary} (total monetary expenditure), and assigned \textbf{segment} (\textit{High Value, Regular, At-Risk, Inactive}).
+\end{itemize}
+
+\section{UI/UX Mockups (Figma Design System)}
+
+During the design phase, complete UI/UX mockups were created in Figma to establish a modern visual identity before frontend coding. The visual system adheres to enterprise UX design principles:
+
+\begin{itemize}
+    \item \textbf{Curated Modern Palette:} Deep navy primary surfaces (\texttt{\#0F2043}), vibrant teal action highlights (\texttt{\#009688}), dark slate card containers (\texttt{\#1E293B}), and standardized status colors (�� High Risk / Red, �� Medium Risk / Orange, �� Low Risk / Green).
+    \item \textbf{Visual Hierarchy and Micro-Interactions:} Clear typographic contrast using Google Fonts (Helvetica/Inter style), interactive hover states, dynamic loading indicators, and smooth modal transition animations.
+\end{itemize}
+
+\section{Functional Specifications (MOD350 — Screen Workflows)}
+
+The functional specification document (\textbf{MOD350}) establishes user stories, interactive screen workflows, and design mockups for each operational module of the Smart Supply Chain AI Dashboard.
+
+\subsection{MOD350-01: Main Executive Dashboard Screen}
+Figure~\ref{fig:figma_main} illustrates the Figma UI mockup for the main executive control center.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{AI Supply Chain Dashboard main.png}
+    \caption{Figma Design Mockup: Main Executive Dashboard Screen (MOD350-01)}
+    \label{fig:figma_main}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+The Main Dashboard serves as the central operational control hub for logistics managers. It incorporates four top-level executive KPI cards displaying:
+\begin{itemize}
+    \item \textbf{On-Time In-Full (OTIF) Rate:} Live service level percentage (e.g., 87.4\%) with a progress indicator.
+    \item \textbf{Total Stockout SKUs:} Active count of inventory items currently depleted or below safety thresholds (e.g., 12 SKUs).
+    \item \textbf{Average Delivery Lead Time:} Mean transit duration across active shipments (e.g., 4.2 days).
+    \item \textbf{Active Operational Anomalies:} Total flagged ingestion discount overrides and logistics delays (e.g., 14 alerts).
+\end{itemize}
+Directly below the KPI cards, the layout features a dual-chart view: an interactive Chart.js line graph plotting monthly sales volume trends alongside an RFM customer segmentation scatter plot. On the right panel, an automated \textbf{Ollama AI Executive Summary Card} dynamically generates a concise natural language narrative summarizing high-risk products whenever a user selects an inventory item.
+
+\subsection{MOD350-02: Demand Forecasting and Scheduling Screen}
+Figure~\ref{fig:figma_forecast} presents the Figma mockup for the predictive demand forecasting screen.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{AI Supply Chain Dashboard demand forecasting.png}
+    \caption{Figma Design Mockup: Demand Forecasting and FullCalendar Scheduling Screen (MOD350-02)}
+    \label{fig:figma_forecast}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+This screen equips supply managers with 90-day predictive demand visibility. The top section displays an interactive seasonal \textbf{ARIMA demand forecast curve}, comparing historical order volumes (solid line) against predicted expectation curves (dashed line with confidence intervals). The lower section integrates an interactive \textbf{FullCalendar demand scheduling view}, mapping daily expected order quantities to specific calendar dates to assist procurement officers in scheduling vendor purchase orders. An interactive \textbf{Scenario Simulator} panel enables managers to adjust demand multiplier sliders and immediately visualize predicted inventory depletion dates.
+
+\subsection{MOD350-03: Inventory \& Performance Tier Screen}
+Figure~\ref{fig:figma_inventory} illustrates the Figma design for inventory tracking and K-Means tier categorization.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{AI Supply Chain Dashboard inventory.png}
+    \caption{Figma Design Mockup: Inventory Management and Product Cluster Tiers (MOD350-03)}
+    \label{fig:figma_inventory}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+The Inventory screen displays the full SKU catalog within a data table equipped with real-time search, category filtering, and sorting. Each product row displays its SKU ID, name, current stock level, price, monthly volume, and its assigned \textbf{K-Means Product Cluster Badge} (\textit{HIGH VALUE} in teal, \textit{VOLUME DRIVERS} in navy blue, \textit{LOW PERFORMERS} in dark gray). Color-coded stockout risk badges (�� High, �� Medium, �� Low) immediately highlight items requiring stock replenishment based on dynamic Safety Stock ($SS$) calculations.
+
+\subsection{MOD350-04: Procurement \& Supplier Performance Screen}
+Figure~\ref{fig:figma_purchases} depicts the Figma design mockup for supplier performance and purchase order management.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{AI Supply Chain Dashboard purchases.png}
+    \caption{Figma Design Mockup: Procurement and Supplier Performance Matrix (MOD350-04)}
+    \label{fig:figma_purchases}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+Designed for both Admins and external Suppliers under Role-Based Access Control (RBAC), this module tracks vendor performance metrics. It evaluates individual supplier OTIF compliance scores, historical lead time variance ($\sigma_L$), and average delivery delays. The interface calculates dynamic \textbf{Reorder Points ($ROP$)} for each vendor SKU and provides direct action buttons enabling managers to generate purchase orders when inventory reaches replenishment thresholds.
+
+\subsection{MOD350-05: Product Insight Details Modal}
+Figure~\ref{fig:figma_product_popup} shows the Figma mockup for the deep-dive product insight dialog.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Product insight details pop up.png}
+    \caption{Figma Design Mockup: Product Insight Details Modal Overlay (MOD350-05)}
+    \label{fig:figma_product_popup}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+Clicking on any product row opens the Product Insight Details modal overlay. This popup presents a comprehensive diagnostic view for the selected SKU: a historical vs. predicted sales mini-chart, a breakdown of logistics delays (preparation, internal handling, transit), current stock status vs. computed Safety Stock ($SS$), and an AI-generated natural language summary produced by the local Ollama LLM detailing specific supply risks and suggested lead time adjustments.
+
+\subsection{MOD350-06: Embedded ReAct AI Conversational Assistant Modal}
+Figure~\ref{fig:figma_chatbot} illustrates the Figma mockup for the floating conversational AI agent popup.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{Ai chatbot pop up.png}
+    \caption{Figma Design Mockup: Embedded ReAct AI Assistant Popup Interface (MOD350-06)}
+    \label{fig:figma_chatbot}
+\end{figure}
+
+\textbf{Workflow and UI Components:}
+Accessible from any dashboard screen via a floating trigger button, the ReAct AI Assistant popup provides a natural language conversational interface. Powered by a local \textbf{Ollama Qwen2.5 LLM}, the assistant executes a Reasoning + Acting (ReAct) loop: it interprets natural language user prompts (e.g., \textit{"Which suppliers have lead times over 5 days?"} or \textit{"Show active discount anomalies"}), executes guardrailed MongoDB queries scoped by user RBAC roles, renders formatted tabular answers, and provides a single-click action button to **dispatch automated email notifications** directly to affected vendors.
+
+\section{Technical Specifications (MOD360 — Systems Architecture)}
+
+The technical architecture specification document (\textbf{MOD360}) defines the database persistence models, REST API contract specifications, machine learning feature engineering, and biometric authentication security algorithms.
+
+\subsection{MOD360-01: Core Database Persistence Specs (MongoDB Collections)}
+As specified in MOD360, the platform utilizes six specialized collections within the \texttt{smart\_supply\_chain} MongoDB database:
+
+{\small
+\begin{xltabular}{\textwidth}{@{} l p{3.2cm} l X @{}}
+\caption{MOD360 MongoDB Collections Schema and BSON Data Specifications} \label{tab:mod360_collections} \\
+\hline
+\textbf{Collection Name} & \textbf{Key Attribute} & \textbf{BSON Type} & \textbf{Technical Description \& Purpose} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Collection Name} & \textbf{Key Attribute} & \textbf{BSON Type} & \textbf{Technical Description \& Purpose} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{users} & \textbf{email} & String & Primary login key, unique user identifier. \\
+& \textbf{hashed\_password} & String & Bcrypt encrypted password hash. \\
+& \textbf{role} & String & Authorization role (\texttt{admin}, \texttt{supplier}). \\
+& \textbf{face\_enrollments} & Array & InsightFace 512D biometric embedding vectors. \\
+& \textbf{allowed\_tabs} & Array & Permitted menu routes for RBAC navigation. \\
+\addlinespace
+\texttt{products} & \textbf{id} & Int32 & Unique DataCo SKU ID (Product Card Id). \\
+& \textbf{name} & String & Commercial product catalog name. \\
+& \textbf{image} & String & Presentation asset image URL. \\
+& \textbf{current\_stock} & Int32 & Live available inventory stock quantity. \\
+& \textbf{price} & Double & Unit sales price. \\
+& \textbf{category} & String & Commercial product category. \\
+\addlinespace
+\texttt{anomalies} & \textbf{sales\_order\_id} & Int32 & Foreign key linking to affected order. \\
+& \textbf{delay\_delta} & Double & Observed delivery delay deviation in days. \\
+& \textbf{order\_item\_quantity}& Int32 & Total transaction items quantity. \\
+& \textbf{sales} & Double & Gross transaction financial value. \\
+& \textbf{profit\_margin} & Double & Calculated profit ratio (Order Profit / Sales). \\
+& \textbf{is\_anomalous} & Int32 & Risk flag (1 = flagged anomaly, 0 = nominal). \\
+\addlinespace
+\texttt{forecasts} & \textbf{date} & String & Daily timestamp format (YYYY-MM-DD). \\
+& \textbf{sales} & Double & Historical actual sales (null for future days). \\
+& \textbf{forecast} & Double & Predicted ARIMA / Prophet demand volume. \\
+\addlinespace
+\texttt{purchases} & \textbf{Supplier} & String & Sourcing vendor enterprise organization. \\
+& \textbf{purchase\_lines} & Array & Array of SKU replenishment lines and quantities. \\
+\end{xltabular}
+}
+
+\subsection{MOD360-02: REST API Endpoint Contracts Specifications}
+Table~\ref{tab:mod360_api_endpoints} presents the full set of 15 REST API endpoints exposed by the FastAPI backend under the \texttt{/api} prefix:
+
+{\small
+\begin{xltabular}{\textwidth}{@{} l p{3.8cm} p{2.6cm} X @{}}
+\caption{Full MOD360 Backend REST API Contracts Specification} \label{tab:mod360_api_endpoints} \\
+\hline
+\textbf{Method} & \textbf{Endpoint Route} & \textbf{Parameters} & \textbf{Architectural Function} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Method} & \textbf{Endpoint Route} & \textbf{Parameters} & \textbf{Architectural Function} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{POST} & \texttt{/api/auth/login} & \texttt{email, password} & Password authentication returning JWT bearer token. \\
+\texttt{POST} & \texttt{/api/auth/login-face} & \texttt{image (base64)} & Biometric Face ID authentication via InsightFace 2FA. \\
+\texttt{GET} & \texttt{/api/auth/me} & JWT Header & Fetches active user session and RBAC tab permissions. \\
+\texttt{POST} & \texttt{/api/users/enroll-face} & \texttt{image (base64)} & Enrolls administrator face vector in MongoDB. \\
+\texttt{POST} & \texttt{/api/users/clear-face} & None & Clears facial biometric embeddings from user account. \\
+\addlinespace
+\texttt{GET} & \texttt{/api/products} & None & Returns product catalog with K-Means tier badges. \\
+\texttt{GET} & \texttt{/api/products/\allowbreak forecasts} & \texttt{product\_id} & Fetches historical sales and 90-day demand curves. \\
+\texttt{GET} & \texttt{/api/products/\allowbreak forecasts/\allowbreak explain} & \texttt{product\_id} & Interrogates Ollama for SHAP forecast explanations. \\
+\texttt{POST} & \texttt{/api/products/\allowbreak forecasts/\allowbreak retrain} & \texttt{product\_id} & Triggers async background model retraining. \\
+\addlinespace
+\texttt{GET} & \texttt{/api/orders} & \texttt{page, search} & Returns orders with LightGBM/KNN anomaly flags. \\
+\texttt{GET} & \texttt{/api/orders/purchases} & None & Retrieves supplier purchase replenishment orders. \\
+\texttt{GET} & \texttt{/api/orders/\allowbreak overview/\allowbreak explain} & \texttt{order\_id} & Generates Ollama SHAP text narrative for order risk. \\
+\addlinespace
+\texttt{GET} & \texttt{/api/supplier/\allowbreak dashboard-data} & \texttt{supplier\_name} & Aggregates vendor OTIF, Safety Stock, and ROP. \\
+\texttt{GET} & \texttt{/api/supplier/list} & None & Lists registered vendor enterprise names. \\
+\texttt{POST} & \texttt{/api/chatbot/query} & \texttt{message} & ReAct LLM agent query execution and email dispatch. \\
+\end{xltabular}
+}
+
+\subsection{MOD360-03: Machine Learning & Mathematical Algorithms}
+As specified in MOD360, the platform implements five concrete technical algorithms:
+
+\begin{itemize}
+    \item \textbf{XGBoost Regressor \& SHAP Feature Interpretability:}
+    Predicts stockout duration ($y = \text{actual\_stockout\_days}$) based on feature inputs $X = [$ \textbf{demand\_cv}, \textbf{stock\_days}, \textbf{lead\_time}, \textbf{price} $]$ using an \texttt{XGBRegressor} ($n_{\text{estimators}} = 200, \eta = 0.05$). Model predictions are passed through \textbf{SHAP TreeExplainer} to compute additive feature contributions ($\phi_i$), which are fed directly into the Ollama LLM prompt.
+
+    \item \textbf{LightGBM Ingestion Elasticity & Feature Permutation:}
+    Evaluates discount anomalies during data ingestion by measuring item quantity sensitivity against discount overrides ($X = [$ \textbf{price}, \textbf{discount\_rate}, \textbf{scheduled\_days}, \textbf{category\_name} $]$) using an \texttt{LGBMRegressor} ($n_{\text{estimators}} = 300$). Feature importance is calculated via \texttt{permutation\_importance} to flag unauthorized discount overrides.
+
+    \item \textbf{InsightFace Biometric Face ID Authentication Pipeline:}
+    Processes raw base64 camera frames via OpenCV decoding (\texttt{cv2.imdecode}) and InsightFace CNN inference. The pipeline verifies that exactly one face is present with a detection confidence score $S_{\text{det}} \ge 0.65$, extracting a normalized 512D embedding vector for cosine similarity comparison:
+    \begin{equation}
+        \text{Similarity} = \frac{\mathbf{e}_{\text{live}} \cdot \mathbf{e}_{\text{db}}}{\|\mathbf{e}_{\text{live}}\| \|\mathbf{e}_{\text{db}}\|} \ge 0.65
+    \end{equation}
+
+    \item \textbf{Dynamic Safety Stock ($SS$) and Reorder Point ($ROP$) Engine:}
+    Computes inventory buffers based on supplier lead time variance:
+    \begin{equation}
+        SS = \max\left(15, \, \text{round}\left(Z \cdot \sigma_D \cdot \sqrt{L}\right)\right), \quad Z = 1.65 \text{ (95\% service level)}
+    \end{equation}
+    \begin{equation}
+        ROP = \text{round}\left(SS + D_{\text{avg}} \cdot L\right), \quad S_{\text{suggested}} = \max\left(0, \, (SS + 2.0 \cdot D_{\text{avg}} \cdot L) - S_{\text{current}}\right)
+    \end{equation}
+
+    \item \textbf{Ollama ReAct Database Agent and Email Dispatch Loop:}
+    Executes a two-stage natural language loop. The LLM interprets prompts, emits structured JSON queries (\texttt{DB\_QUERY: \{"collection": "...", "filter": \{...\}\}}), receives MongoDB results, renders human-readable Markdown tables, and dispatches automated SMTP emails to vendors upon user confirmation.
+\end{itemize}
+
+% ==========================================
+% CHAPTER 4: IMPLEMENTATION
+% ==========================================
+\chapter{Implementation}
+
+\section{Dataset, Exploratory Data Analysis and Preprocessing}
+
+\subsection{Raw Dataset Overview (DataCo Supply Chain Dataset)}
+The empirical foundation of the Smart Supply Chain AI Dashboard is the \textbf{DataCo Supply Chain Dataset}, a real-world enterprise transactional logistics dataset comprising \textbf{180,519 order records} across 53 multi-domain attributes. Encoded in \texttt{latin-1} format, the dataset encapsulates global commercial activities: order date timestamps, customer geographic attributes, sales revenues, discount ratios, product inventory details, scheduled vs. actual shipment lead times, and transaction risk labels (\textit{SUSPECTED\_FRAUD}, \textit{COMPLETE}, \textit{PENDING}, \textit{PROCESSING}).
+
+\subsection{Data Cleaning, Imputation and Outlier Filtering}
+To prepare raw data for machine learning model training, an automated data cleaning script (\texttt{ml\_preprocessing.py}) was executed:
+\begin{itemize}
+    \item \textbf{Sanity Threshold Filtering:} Eliminated invalid records where \textbf{Product Price} $\le 0$, \textbf{Sales} $< 0$, or \textbf{Order Item Quantity} $\le 0$.
+    \item \textbf{Consumer Bulk Quantity Outlier Removal:} Flagged and removed extreme retail consumer order spikes (\textbf{Customer Segment} == \textit{Consumer} and \textbf{Order Item Quantity} $> 50$), eliminating non-representative bulk purchasing anomalies.
+    \item \textbf{Logistics Shipping Delay Outlier Removal:} Removed extreme delivery anomalies where the absolute deviation between actual and scheduled shipping days exceeded 30 days ($|\text{Days for shipping (real)} - \text{Days for shipment (scheduled)}| > 30$).
+\end{itemize}
+
+In total, 1,248 non-representative outlier records were purged, yielding a cleaned core dataset of 179,271 transactional records.
+
+\subsection{Exploratory Data Analysis (EDA) and Visualization}
+Exploratory Data Analysis was conducted using Python (\texttt{pandas}, \texttt{matplotlib}, \texttt{seaborn}) to extract key operational statistical distributions across seven specialized visualizations:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{eda_order_status_distribution.png}
+    \caption{DataCo Transaction Risk Label Distribution (Nominal vs. Flagged Anomaly / Fraud)}
+    \label{fig:eda_status}
+\end{figure}
+
+As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar chart illustrates that the vast majority of sales order transactions in the DataCo dataset fall into nominal processing categories, including \textit{COMPLETE}, \textit{PENDING}, and \textit{PROCESSING}. However, exactly 2.3\% of total transactions (amounting to 4,183 historical order records) are explicitly tagged with the \textit{SUSPECTED\_FRAUD} label. These flagged records represent anomalous order activities such as unauthorized discount overrides, billing discrepancies, or manipulated transactional quantities. This empirical ratio establishes the baseline ground-truth class imbalance required to train the LightGBM supervised ingestion anomaly classifier.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{eda_delay_delta_distribution.png}
+    \caption{Logistics Shipping Delay Deviation ($\Delta_{\text{delay}}$) Histogram and KDE Distribution}
+    \label{fig:eda_delay}
+\end{figure}
+
+Figure~\ref{fig:eda_delay} plots the histogram and Kernel Density Estimation (KDE) curve of shipping delay deviation ($\Delta_{\text{delay}} = \text{Days for shipping (real)} - \text{Days for shipment (scheduled)}$). The distribution exhibits a sharp, dominant peak centered precisely at $\Delta_{\text{delay}} = 0$ days, representing shipments fulfilled on schedule. Crucially, the chart reveals a right-skewed tail extending from $+1$ to $+4$ days, capturing severe fulfillment bottlenecks where actual delivery lead times exceeded carrier SLA targets. This continuous deviation distribution serves as the primary multi-dimensional input space for the K-Nearest Neighbors (KNN) unsupervised delay anomaly detector.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{eda_feature_correlation_matrix.png}
+    \caption{Feature Correlation Matrix Across Engineered Preprocessing Variables}
+    \label{fig:eda_corr}
+\end{figure}
+
+The heatmap correlation matrix displayed in Figure~\ref{fig:eda_corr} evaluates pairwise linear relationships across engineered numerical features, including \textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The chart highlights a strong positive correlation ($r = 0.86$) between \textbf{Order Item Quantity} and gross \textbf{Sales} revenue, confirming expected transactional scaling. Conversely, a strong negative correlation ($r = -0.42$) is observed between \textbf{discount\_ratio} and \textbf{profit\_margin}, demonstrating that unmonitored discount increases severely degrade net order profitability, reinforcing the necessity of automated ingestion anomaly screening.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{eda_monthly_sales_trend.png}
+    \caption{Historical Monthly Gross Sales Revenue Trend Curve (Millions USD)}
+    \label{fig:eda_monthly_trend}
+\end{figure}
+
+Figure~\ref{fig:eda_monthly_trend} displays the historical monthly gross sales revenue curve (in Millions USD) aggregated across the multi-year dataset timeline. The plot reveals prominent annual cyclical fluctuations, featuring recurring revenue spikes during the fourth quarter (Q4 holiday retail surges) followed by predictable early-year consolidation dips. This non-stationary, highly seasonal monthly pattern validates the selection of an AutoRegressive Integrated Moving Average model with explicit seasonal terms ($\text{ARIMA}(1,1,1) \times (1,0,1,7)$) for 90-day predictive demand forecasting.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{eda_category_sales_distribution.png}
+    \caption{Top 10 Product Categories Ranked by Total Sales Revenue Volume}
+    \label{fig:eda_categories}
+\end{figure}
+
+The horizontal bar chart in Figure~\ref{fig:eda_categories} ranks the top 10 commercial product categories by cumulative sales revenue. Core retail segments—led by \textit{Cleats}, \textit{Men's Footwear}, \textit{Women's Apparel}, \textit{Cardio Equipment}, and \textit{Water Sports}—account for the vast majority of enterprise revenue turnover. Identifying these high-revenue categories guides the weighting of inventory stockout risk scoring and focuses K-Means product tier clustering on critical revenue-generating SKUs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{eda_shipping_mode_lead_times.png}
+    \caption{Comparison of Real vs. Scheduled Average Delivery Lead Times Across Shipping Modes}
+    \label{fig:eda_shipping_modes}
+\end{figure}
+
+Figure~\ref{fig:eda_shipping_modes} presents a grouped bar chart comparing actual real delivery days against scheduled shipment target days across four logistics fulfillment modes: \textit{Standard Class}, \textit{First Class}, \textit{Second Class}, and \textit{Same Day}. The chart demonstrates that \textit{Standard Class} shipping averages 4.0 scheduled days vs. 4.2 actual days, whereas \textit{Same Day} logistics exhibit near-zero tolerance for fulfillment variances. These empirical lead time baselines feed directly into the dynamic Safety Stock ($SS$) and Reorder Point ($ROP$) calculation equations for supplier evaluation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{eda_rfm_scatter_distribution.png}
+    \caption{Customer RFM Feature Distribution Scatter Plot (Recency vs. Monetary by Order Frequency)}
+    \label{fig:eda_rfm_scatter}
+\end{figure}
+
+Figure~\ref{fig:eda_rfm_scatter} visualizes the multi-dimensional customer feature space by plotting \textbf{Recency} (days elapsed since last order) on the horizontal axis against \textbf{Monetary Total} (lifetime gross spend in USD) on the vertical axis, with point colors denoting customer \textbf{Frequency} (total order count). The scatter plot reveals distinct natural client groupings: a dense cluster of high-monetary, low-recency active clients in the upper-left, and a sparse trail of high-recency dormant clients extending to the right. This structural distribution forms the mathematical foundation for unsupervised K-Means customer RFM segmentation ($K=4$).
+
+\subsection{Feature Engineering and Scaled Export Collections}
+The preprocessing script generated five specialized feature matrices saved into the \texttt{processed\_data/} directory for downstream model training:
+\begin{itemize}
+    \item \textbf{anomaly\_features\_scaled.csv:} Standardized features (\textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) scaled via \texttt{StandardScaler} ($z = \frac{x - \mu}{\sigma}$) for LightGBM and KNN anomaly model training.
+    \item \textbf{rfm\_features\_scaled.csv:} Aggregated customer-level Recency (days since last order), Frequency (total unique orders), and Monetary (total gross spend) features scaled for K-Means customer segmentation.
+    \item \textbf{product\_daily\_demand.csv \& global\_daily\_demand.csv:} Daily time-series aggregated order quantities ($y$) and sales volumes (\texttt{sales\_volume}) for ARIMA and Meta Prophet 90-day seasonal demand forecasting.
+    \item \textbf{product\_ml\_features.csv:} Product-level mean demand ($\mu_D$), standard deviation ($\sigma_D$), coefficient of variation ($\text{CV} = \sigma_D / \mu_D$), and average supplier lead times for stockout risk scoring.
+    \item \textbf{delay\_features.csv:} Detailed lead time breakdown metrics (\textbf{Config Prep Delay}, \textbf{Config Internal Delay}, \textbf{Config Transport Delay}, \textbf{Actual Scheduled Shipment}) for supplier OTIF matrix evaluation.
+\end{itemize}
+
+\section{Development Environment and Technologies}
+
+The development and execution environment for the Smart Supply Chain AI Dashboard was configured across local enterprise infrastructure:
+\begin{itemize}
+    \item \textbf{Development Workstation:} Windows 11 Enterprise environment equipped with multi-core CPU and GPU acceleration for local Deep Learning inference.
+    \item \textbf{Python Runtime \& AI Environment:} Python 3.11 with \texttt{FastAPI}, \texttt{uvicorn}, \texttt{pydantic}, \texttt{statsmodels}, \texttt{lightgbm}, \texttt{scikit-learn}, \texttt{insightface}, \texttt{opencv-python}, and \texttt{onnxruntime}.
+    \item \textbf{Frontend Application Server:} Node.js runtime executing Angular CLI, RxJS, Chart.js, and FullCalendar.
+    \item \textbf{Database Persistence Layer:} Local MongoDB Community Server running on port \texttt{27017} with Motor asynchronous driver integration.
+    \item \textbf{Local LLM Inference Server:} Ollama instance running on port \texttt{11434} serving \texttt{qwen2.5:7b} model weights for local ReAct agent processing and natural language prompt generation.
+\end{itemize}
+
+\section{Authentication and Security Architecture (JWT, Bcrypt, InsightFace Biometric 2FA)}
+
+\subsection{Standard Password Authentication and JWT Token Lifecycle}
+User authentication relies on industry-standard security protocols exposed at \texttt{POST /api/auth/login}:
+\begin{itemize}
+    \item \textbf{Bcrypt Hashing:} Passwords submitted during registration or initial seed imports are salted and hashed using Bcrypt ($12$ rounds). Raw passwords are never stored in plaintext within MongoDB.
+    \item \textbf{JWT Token Generation:} Upon valid password verification, the backend generates a signed JSON Web Token (JWT) containing user claims (\textbf{email}, \textbf{role}, \textbf{allowed\_tabs}). Tokens expire after 24 hours and are validated on every API request via HTTP Bearer authentication headers.
+\end{itemize}
+
+\subsection{InsightFace Biometric Face ID 2FA Pipeline}
+For high-security administrator access, the platform incorporates a 2FA biometric login mechanism exposed at \texttt{POST /api/auth/login-face}:
+\begin{itemize}
+    \item \textbf{Base64 Frame Capture \& OpenCV Decoding:} The Angular frontend accesses the client webcam, capturing a base64 encoded PNG frame transmitted to FastAPI. The backend decodes the frame via \texttt{cv2.imdecode}.
+    \item \textbf{Face Detection & Quality Filtering:} The \texttt{InsightFace} CNN model detects faces within the image buffer. Detection score filtering enforces $S_{\text{det}} \ge 0.65$ to reject blurry or obstructed facial images.
+    \item \textbf{512D Embedding Extraction \& Cosine Similarity Matching:} The pipeline extracts a normalized 512-dimensional floating-point feature embedding vector ($\mathbf{e}_{\text{live}}$) and computes cosine similarity against enrolled vectors ($\mathbf{e}_{\text{db}}$) stored in the user's \texttt{face\_enrollments} array:
+    \begin{equation}
+        \text{Similarity}(\mathbf{e}_{\text{live}}, \mathbf{e}_{\text{db}}) = \frac{\mathbf{e}_{\text{live}} \cdot \mathbf{e}_{\text{db}}}{\|\mathbf{e}_{\text{live}}\| \|\mathbf{e}_{\text{db}}\|} \ge 0.65
+    \end{equation}
+    If similarity meets or exceeds the 0.65 threshold, the backend issues an authenticated JWT token.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{impl_face_id_login.png}
+    \caption{Developed Biometric Face ID Login Interface Powered by InsightFace and Webcam Capture}
+    \label{fig:impl_face_login}
+\end{figure}
+
+Figure~\ref{fig:impl_face_login} presents the live user interface of the biometric 2FA authentication screen at route \texttt{/login}. The interface features a centered modal card titled \textit{"Smart Supply Chain - AI-Powered Decision Platform"} with the explicit section header \textit{"Supplier Face ID Verification"} securing access for the account \texttt{abderrahmanesabor@gmail.com}. Inside the modal, an active webcam video container displays a live camera feed overlaid with a blue dashed oval target boundary labeled \textit{"Center your face"}. Below the video frame, a red alert feedback container displays the security message \textit{"Face not recognized or matching enrollment not found."}, indicating an unverified facial match. Two interactive controls—a white \textit{"Cancel"} button and a green \textit{"Scan \& Verify"} action button—allow the user to trigger real-time InsightFace embedding comparison against MongoDB. The backdrop incorporates an isometric 3D vector illustration of a modern logistics warehouse, cargo ship, delivery trucks, and shipping containers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{impl_face_enrollment.png}
+    \caption{Admin Facial Embedding Vector Enrollment Interface in Settings Module}
+    \label{fig:impl_face_enroll}
+\end{figure}
+
+Figure~\ref{fig:impl_face_enroll} depicts the biometric facial enrollment modal launched from the System Settings module (\texttt{/settings}). The overlay modal, titled \textit{"Biometric Face Enrollment"}, displays explicit registration instructions: \textit{"Registering biometrics for Supplier Partner. Align your face within the scanner boundary."} The video scanner area exhibits a teal dotted oval overlay centered on the user's face with the guidance tag \textit{"Center face in frame"}. Below the camera feed, two buttons are provided: a white \textit{"Cancel"} button and a primary blue \textit{"Capture \& Register Face"} button, which triggers the backend API (\texttt{POST /api/users/enroll-face}) to extract and store the normalized 512D InsightFace feature vector in the user's MongoDB profile. In the background, the blurred settings page shows the User Directory table and the floating conversational AI assistant trigger icon in the lower right corner.
+
+\section{Anomaly Detection Engine Implementation}
+
+\subsection{LightGBM Supervised Ingestion Anomaly Classifier}
+During batch file import (\texttt{POST /api/orders/import}), incoming order records are screened in real-time by a trained \textbf{LightGBM Supervised Classifier} (\texttt{lgb\_anomaly\_model.pkl}):
+\begin{itemize}
+    \item \textbf{Feature Evaluation:} Analyzes \textbf{price}, \textbf{discount\_rate}, \textbf{order\_item\_quantity}, and \textbf{profit\_margin}.
+    \item \textbf{Classification Output:} Assigns a binary boolean flag \textbf{is\_anomalous\_discount}. Sales orders flagged with unauthorized discount overrides are tagged immediately and stored in the \texttt{anomalies} collection.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_anomaly_detection_orders.png}
+    \caption{Sales Orders Ingestion Data Table Displaying Real-Time LightGBM and KNN Anomaly Badges}
+    \label{fig:impl_anomaly_orders}
+\end{figure}
+
+Figure~\ref{fig:impl_anomaly_orders} shows the main Sales Order management interface at route \texttt{/sales-order}. The top control header incorporates a search input field (\textit{"Search orders..."}), a blue \textit{"Import Orders"} button for launching batch CSV uploads, and table pagination controls showing \textit{"121 - 130 of 500"} total orders. The core data table displays ten structured columns: \texttt{IDENTIFIER} (\textit{SO19497, SO19496, SO19444, SO19380...}), \texttt{ORDER DATE}, \texttt{SHIPMENT DATE}, \texttt{STATUS} (\textit{Pending}, \textit{Delivered}, \textit{Canceled}), \texttt{DURATION} (\textit{3 days, 5 days, 6 days}), \texttt{ORDER PROFIT} (highlighting negative financial losses in red text such as \textit{\$-69.59} and \textit{\$-28.69}), \texttt{CLIENT}, \texttt{ANOMALY}, \texttt{CATEGORY}, and \texttt{ACTION} (\textit{"Details"} button). The \texttt{ANOMALY} column renders color-coded ML classification badges: green \texttt{VALID} for nominal orders, yellow \texttt{DELAY ANOMALY} for logistics lead time variances, and red \texttt{UNUSUAL} for LightGBM-flagged discount anomalies.
+
+\subsection{K-Nearest Neighbors (KNN) Logistics Delay Detector}
+Logistics shipping delay anomalies are detected using an unsupervised \textbf{K-Nearest Neighbors (KNN)} distance model (\texttt{knn\_anomaly\_model.pkl}):
+\begin{itemize}
+    \item \textbf{Multi-Dimensional Distance Metric:} Evaluates normalized feature space ($Z$-scores of \textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, and \textbf{profit\_margin}).
+    \item \textbf{Distance Score Thresholding:} Transactions falling beyond $k = 5$ neighbor distance thresholds are flagged as logistics delay anomalies, allowing logistics managers to investigate delayed shipments proactively.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_scatter_knn_explainer.png}
+    \caption{Interactive Sales-Profit Scatter Plot and KNN 5-Nearest Neighbors Feature Explainer Panel}
+    \label{fig:impl_knn_scatter}
+\end{figure}
+
+Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly diagnostic view on the Sales Order page. The left panel, titled \textit{"Order Anomaly Distribution"}, renders an interactive Chart.js scatter plot mapping Sales Volume (\$1k to \$10k log scale) on the X-axis against Profit Margin \% (-14\% to +4\%) on the Y-axis. Green dots represent valid baseline orders, red dots denote LightGBM-classified unusual transactions, and orange dots indicate KNN-detected delay anomalies. Below the scatter plot, a summary bar details selected order \textbf{SO9063} (Client C5274, \textit{Girls' Apparel}, Sales: \$14,370.00, Profit: \$-190.65, Margin: -1.3\%, Model Status: \texttt{UNUSUAL}). The right panel, titled \textit{"Sales Order Anomaly Analysis"} (bearing a red \texttt{LIGHTGBM CLASSIFIER} badge), compares SO9063 features against valid baselines via horizontal progress bars: Sales Volume (\$14,370 vs \$24,982 baseline) and Order Item Quantity (300 units vs 175 baseline). The lower section, \textit{"NEAREST NEIGHBORS VOTING (K=5)"}, displays a voting summary bar showing \textit{"1 / 5 unusual neighbors"} with a green \texttt{KNN Anomaly Risk: 20\%} badge, alongside individual neighbor distance rows (\textit{SO16013, SO19528, SO24453, SO23948}) with distances ranging from 0.058 to 0.114.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{impl_order_shap_network_modal.png}
+    \caption{Order Diagnostic Modal: SHAP Feature Chart, Relational Node Chain, and Manager Verdict Logging}
+    \label{fig:impl_order_shap_network_modal}
+\end{figure}
+
+Figure~\ref{fig:impl_order_shap_network_modal} illustrates the deep-dive Order Diagnostic Modal overlay for \textbf{Sales Order SO \#9063} (Order Date 2026-09-13, Client C5274, Category \textit{Girls' Apparel}), bearing red status badges \texttt{SUSPECTED\_FRAUD} and \texttt{UNUSUAL}. The top section, \textit{"ML DECISION FEATURE CONTRIBUTIONS"}, renders horizontal SHAP additive feature contribution bars: \textit{Shipping Delay Contribution} (-10 green mitigating bar), \textit{Order Volume Impact} (+45 red risk bar), \textit{Client Account History} (-20 green mitigating bar), and \textit{Profit Margin Deviation} (+30 red risk bar). The middle section, \textit{"ORDER CHAIN"}, visualizes a horizontal relational supply chain node diagram tracing the transaction lifecycle from \textbf{Client C5274} $\xrightarrow{\text{placed}}$ \textbf{SO \#9063} $\xrightarrow{\text{prep duration}}$ \textbf{Preparation Delay (+5d)} $\xrightarrow{\text{internal delay}}$ \textbf{Internal Prep Delay (+5d)}. At the bottom, administrative verdict buttons allow managers to mark the anomaly as a confirmed issue (\textit{"mark as True"} in red) or a false positive (\textit{"mark as False"} in blue).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{impl_batch_order_import_pipeline.png}
+    \caption{Batch CSV Order Import Modal with Ingestion Column Validation and Real-Time Screening}
+    \label{fig:impl_batch_import}
+\end{figure}
+
+Figure~\ref{fig:impl_batch_import} shows the batch file ingestion modal titled \textit{"Import Sales Orders"}. The modal provides explicit instructions: \textit{"Upload a CSV or Excel (.xlsx, .xls) file containing new sales orders. The columns will be validated, and then all ML models will automatically retrain."} An interactive button labeled \textit{"Download Example File (test\_orders\_new.csv)"} allows users to retrieve a pre-formatted template. Below, a file upload box displays the selected file \texttt{test\_orders\_new.csv} ($3.1~\text{KB}$) with a removal icon. The footer features a white \textit{"Cancel"} button and a primary blue \textit{"Validate Columns"} action button, which triggers FastAPI schema validation and non-blocking asynchronous model retraining.
+
+\section{Demand Forecasting Engine Implementation}
+
+\subsection{ARIMA Seasonal Time-Series Model}
+Predictive 90-day demand forecasting is implemented using Statsmodels seasonal AutoRegressive Integrated Moving Average (\textbf{ARIMA}) models:
+\begin{itemize}
+    \item \textbf{Model Specification:} Configured with seasonal parameters $\text{ARIMA}(1,1,1) \times (1,0,1,7)$ to capture weekly sales cycles and underlying demand growth.
+    \item \textbf{Stochastic Noise Simulation:} To prevent flatline expectation projections, daily residual Gaussian stochastic noise ($\epsilon_t \sim \mathcal{N}(0, \sigma_{\text{residuals}}^2)$) is simulated, yielding realistic daily fluctuation curves.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_arima_demand_forecast.png}
+    \caption{90-Day Seasonal ARIMA Demand Forecasting Module with Confidence Interval Shading}
+    \label{fig:impl_arima_chart}
+\end{figure}
+
+Figure~\ref{fig:impl_arima_chart} illustrates the primary forecasting interface titled \textit{"90-Day Demand Forecast (ARIMA)"} with the subtitle \textit{"Historical volume vs. predicted order velocity"}. The Chart.js canvas plots expected daily order volumes (ranging from 3,000 to 10,000 units on the vertical axis) across dates spanning September 1 to December 30. The forecast trajectory is rendered as a purple dashed line incorporating simulated Gaussian stochastic noise, surrounded by a light purple shaded confidence interval band representing uncertainty bounds. An interactive hover tooltip displays exact prediction metrics for a specific date: \textit{"2026-09-26 | Lower Bound: 6,985"}. A top legend distinguishes historical actuals (green dot) from predicted ARIMA curves (purple dot).
+
+\subsection{Zero-Downtime Asynchronous Model Hot-Swapping}
+To ensure the application remains non-blocking during model retraining, FastAPI exposes \texttt{POST /api/products/forecasts/retrain}:
+\begin{itemize}
+    \item \textbf{Non-Blocking Subprocess Execution:} Launches retraining jobs asynchronously via \texttt{asyncio.create\_subprocess\_exec("python", "train\_arima\_global.py")}.
+    \item \textbf{Atomic Model Hot-Swapping:} Upon completion, updated model binaries (\texttt{arima\_model\_[sku].pkl}) overwrite disk files atomically, ensuring zero application downtime.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_fullcalendar_scheduling.png}
+    \caption{Interactive FullCalendar Demand Scheduling Grid Mapping Daily Predicted Order Quantities}
+    \label{fig:impl_fullcalendar}
+\end{figure}
+
+Figure~\ref{fig:impl_fullcalendar} presents the complete Demand Forecasting page at route \texttt{/demand-forecast}. The top section features an \textit{Executive AI Narrative Summary} card displaying a blue robot avatar and text detailing SKU risk: \textit{"The forecast predicts an increase in demand for Bowflex SelectTech 1090 Dumbbells, with peak daily sales expected on December 14, 2026, at 301 units, indicating a HIGH risk of stockouts..."} Below, the \textit{Calendar} header incorporates a product selector dropdown (\textit{"Bowflex SelectTech 1090 Dumbbells"}), a \textit{Monthly} view tab, and a blue \textit{"+ Add Event"} button. A selected product preview card shows a dumbbell thumbnail image alongside \textit{"Product Card ID: \#226"}. The main calendar container renders an interactive \textbf{FullCalendar} grid for \textit{October 2026} (Sunday through Saturday). Specific calendar dates display yellow stockout risk event pills, such as \textit{"Stockout Risk: Buy 10 u"} on Oct 1st, \textit{"Stockout Risk: Buy 23 u"} on Oct 3rd, and \textit{"Stockout Risk: Buy 39 u"} on Oct 16th, providing procurement officers with visual replenishment scheduling dates.
+
+\section{Segmentation Engine Implementation}
+
+\subsection{K-Means Product Performance Tier Clustering}
+Inventory items within the \texttt{products} collection are categorized into operational clusters via unsupervised K-Means clustering ($K=3$):
+\begin{itemize}
+    \item \textbf{HIGH VALUE (Teal Badge):} High unit price and strong profit margins requiring tight security monitoring.
+    \item \textbf{VOLUME DRIVERS (Navy Badge):} High monthly turnover sales volume requiring high stock replenishment frequency.
+    \item \textbf{LOW PERFORMERS (Dark Gray Badge):} Slow-moving inventory items flagged for promotional clearance or SKU rationalization.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_product_kmeans_clusters.png}
+    \caption{Product K-Means Clustering View with Segmented Percentage Bar and Cluster Badges}
+    \label{fig:impl_product_clusters}
+\end{figure}
+
+Figure~\ref{fig:impl_product_clusters} depicts the Inventory management screen at route \texttt{/products}. The top AI summary card details cluster proportions: \textit{"The K-Means clustering analysis divides the product catalog into three tiers with distinct characteristics: a high value tier of 3 premium items, a volume drivers tier of 4 high-volume items, and a large low performers tier of 111 items..."} The central scatter plot card, titled \textit{"Product Clustering (Kmeans)"} (bearing a blue badge \texttt{K-MEANS (K=3)}), plots Price (\$0 to \$2,500) on the X-axis against Monthly Volume (0 to 12,000 units) on the Y-axis. Dashed boundary ovals group points into three distinct tiers: purple dots for \textit{VOLUME DRIVERS} (high monthly volume up to 11,000 units), blue dots for \textit{HIGH VALUE} (high price up to \$2,000), and gray dots for \textit{LOW PERFORMERS}. Directly below the chart, a segmented horizontal bar illustrates catalog breakdown percentages: \textbf{HIGH VALUE (3\%)}, \textbf{VOLUME DRIVERS (3\%)}, and \textbf{LOW PERFORMERS (94\%)}. The lower table header features a search input field, a blue \textit{"+ Create Product"} button, and pagination controls (\textit{"1 - 10 of 118"}).
+
+\subsection{K-Means Customer RFM Clustering}
+Client purchasing behaviors are grouped via K-Means ($K=4$) trained on standardized Recency, Frequency, and Monetary features (\texttt{rfm\_features\_scaled.csv}):
+\begin{itemize}
+    \item \textbf{High Value / Champions:} Recent, frequent, high-spending client partnerships.
+    \item \textbf{Regular / Loyal:} Steady, predictable purchasing cadence.
+    \item \textbf{At-Risk:} High past expenditure but increasing recency gap ($>90$ days since last order).
+    \item \textbf{Inactive:} Low frequency and prolonged inactivity requiring marketing re-engagement.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_client_rfm_segmentation.png}
+    \caption{Customer RFM Segmentation View Displaying K-Means Scatter Plot and Client Data Table}
+    \label{fig:impl_client_rfm}
+\end{figure}
+
+Figure~\ref{fig:impl_client_rfm} shows the Partner Segmentation screen at route \texttt{/segmentation}. The top scatter plot, titled \textit{"Customer RFM Segmentation"} (with badges \texttt{CHAMPIONS} in blue, \texttt{LOYAL} in green, and \texttt{AT RISK} in orange), maps Recency (days since last order from -20d to 120d) on the horizontal axis against Lifetime Spend (\$0 to \$400k) on the vertical axis, with bubble size proportional to order frequency. Hovering over a blue bubble reveals a detailed client tooltip: \textit{"Jean Laurent | Purchase Frequency: 8 orders | Monetary Total: \$273,132.48 | Recency: 15 days ago"}. Below the scatter plot, a filtered client data table displays columns: \texttt{CLIENT ID} (\textit{C8730, C1473}), \texttt{NAME} (\textit{Jean Richard, Andre Robert}), \texttt{EMAIL}, \texttt{COUNTRY} (\textit{Spain}), \texttt{RECENCY} (\textit{11 days ago, 30 days ago}), \texttt{FREQUENCY} (\textit{7 orders, 5 orders}), \texttt{MONETARY} (\textit{\$224,254.20, \$133,265.16}), and \texttt{VERDICT SEGMENT} rendering colored cluster badges (\texttt{CHAMPIONS} in blue, \texttt{LOYAL} in green).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_supplier_kmeans_segmentation.png}
+    \caption{Supplier Performance K-Means Segmentation View (Strategic, Reliable, Underperforming Tiers)}
+    \label{fig:impl_supplier_kmeans}
+\end{figure}
+
+Figure~\ref{fig:impl_supplier_kmeans} illustrates the Supplier Performance Segmentation card. The scatter plot maps Average Delay in days (0 to 20 days on the X-axis) against Supply Volume in units (0 to 4,000 units on the Y-axis), categorized into three operational tiers: \texttt{STRATEGIC} (blue bubble at 3,620 units and 12.6 days delay), \texttt{RELIABLE} (green bubbles between 1,000 and 2,200 units), and \texttt{UNDERPERFORMING} (red bubbles showing low volume relative to delays). The lower table lists vendor profiles: \textbf{Zara Production Spain} (Origin ports: \textit{Lyon Entrepôt East, Marseille Port, Lille Hub, Bordeaux Logistics, Rotterdam Hub...}, Avg Delay: 12.6 days, Total Volume: 3620 units), \textbf{Budget Components Ltd} (Avg Delay: 11.6 days, Volume: 1342 units), and \textbf{Nike Manufacturing EU} (Avg Delay: 12.9 days, Volume: 1412 units).
+
+\section{Inventory and Supplier Management Formulations}
+
+\subsection{Dynamic Safety Stock ($SS$) & Reorder Point ($ROP$)}
+The backend dynamically calculates inventory safety buffers for every product SKU:
+\begin{equation}
+    SS = \max\left(15, \, \text{round}\left(Z \cdot \sigma_D \cdot \sqrt{L}\right)\right), \quad Z = 1.65 \text{ (95\% service level)}
+\end{equation}
+\begin{equation}
+    ROP = \text{round}\left(SS + D_{\text{avg}} \cdot L\right)
+\end{equation}
+where $D_{\text{avg}}$ is mean daily demand, $\sigma_D$ is daily demand standard deviation, and $L$ is average supplier lead time.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{impl_create_product_modal.png}
+    \caption{Create Product Modal Interface with Image Upload Preview and Category Autocomplete}
+    \label{fig:impl_create_product}
+\end{figure}
+
+Figure~\ref{fig:impl_create_product} illustrates the \textit{"Create New Product"} modal overlay triggered from the Inventory catalog screen. The modal features eight structured input fields with descriptive placeholders: \texttt{SKU *} (\textit{"e.g. 1500"}), \texttt{Product Name *} (\textit{"e.g. Running Shoes"}), \texttt{Category *} (\textit{"Search or select category..."}), an \textit{"Upload Product Image"} section with a \textit{"Choose Image"} button, \texttt{Price (\$) *} (\textit{"0.00"}), \texttt{Discount (\%) *} (\textit{"0"}), \texttt{Current Stock *} (\textit{"0"}), and \texttt{Department ID *} (\textit{"Search or select department..."}). The footer contains a white \textit{"Cancel"} button and a primary light blue \textit{"Create Product"} button, which remains disabled until all mandatory input fields satisfy validation rules.
+
+\subsection{Supplier OTIF Metric Evaluation}
+Supplier performance is tracked dynamically in \texttt{GET /api/supplier/dashboard-data}:
+\begin{itemize}
+    \item Evaluates On-Time In-Full (OTIF) delivery compliance percentages for each registered vendor.
+    \item Tracks historical lead time variance ($\sigma_L$) and flags vendors whose average delivery delays exceed contractual SLAs.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_supplier_otif_matrix.png}
+    \caption{Supplier Control Center Dashboard with Admin Switcher, Glassmorphic KPIs, and Orders Table}
+    \label{fig:impl_supplier_otif}
+\end{figure}
+
+Figure~\ref{fig:impl_supplier_otif} displays the \textit{Supplier Operations \& Performance Portal} customized for \textbf{Nike Manufacturing EU}. Below the title, an \textit{AI Partner Performance Summary} card notes: \textit{"Nike Manufacturing EU's current performance indicates an average lead time of 12.9 days with an On-Time In-Full rate of only 50\%, which significantly impacts downstream deliveries..."} Four glassmorphic KPI cards summarize operational health:
+\begin{enumerate}
+    \item \textbf{On-Time In-Full (OTIF):} \texttt{50\%} (\textit{"7 of 14 supplier SO lines on time"}, green checkmark icon).
+    \item \textbf{Average Supply Lead Time:} \texttt{12.9d} (\textit{"Average across supplier purchase lines"}, blue clock icon).
+    \item \textbf{Total Supplied Spend:} \texttt{\$198,046.06} (\textit{"1412 units from supplier SOs"}, blue dollar icon).
+    \item \textbf{Downstream Customer Orders:} \texttt{164} (\textit{"14 supplied products tracked"}, purple document icon).
+\end{enumerate}
+The left chart, \textit{"Supplied Products Current Stock Levels"}, plots current stock (red bars) against dynamic Reorder Point (ROP, dashed yellow line) across products (\textit{Nike Men's Free 5.0, Web Camera, adidas Men's Germany...}). The right chart, \textit{"Customer Deliveries Delay Distribution"}, renders a donut chart categorizing shipments into \textbf{On-time} (teal $\le 0$d), \textbf{Minor Delay} (yellow 1-3d), and \textbf{Critical Delay} (red $>3$d).
+
+\section{Conversational AI Assistant & Automated Email Dispatch (Ollama Qwen2.5, ReAct Agent, RBAC, SMTP Emailing)}
+
+\subsection{Ollama ReAct Agent Loop & RBAC Guardrails}
+The floating AI chatbot popup (\texttt{POST /api/chatbot/query}) is driven by a local \textbf{Ollama Qwen2.5 LLM} executing a Reasoning + Acting (ReAct) agent loop:
+\begin{itemize}
+    \item \textbf{Natural Language Query Translation:} Translates user prompts into structured MongoDB JSON queries (\texttt{DB\_QUERY: \{"collection": "products", "filter": \{...\}\}}).
+    \item \textbf{RBAC Query Guardrails:} Query filters are strictly scoped by user role—Admins possess global database visibility, while Suppliers are restricted to records matching their assigned \textbf{supplier\_name}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{impl_react_chatbot_query.png}
+    \caption{Embedded ReAct AI Assistant Popup Displaying Markdown Query Results and Action Triggers}
+    \label{fig:impl_react_chatbot}
+\end{figure}
+
+Figure~\ref{fig:impl_react_chatbot} shows the floating conversational AI assistant window overlaid on the executive dashboard. The header displays \textit{"Executive AI Assistant"} with a green \texttt{ONLINE} indicator dot. In the chat history, the user asks: \textit{"tell me what are the best preforming suppliers we have"}. The ReAct agent responds with formatted Markdown text: \textit{"Based on the available data, our top performing supplier is \textbf{Adidas Global Supply}, followed by others like \textbf{Asian Manufacturing Co.} and \textbf{Budget Components Ltd.} These suppliers contribute significantly to our supply chain efficiency and product quality."} At the bottom of the window, an input field reading \textit{"Ask me about orders, forecasting, or s"} includes a paper airplane submission icon.
+
+\subsection{Single-Click Automated Supplier Email Dispatch}
+When the ReAct agent detects critical supply risks (e.g., supplier lead time delays or stockout risks), it generates a formatted email template:
+\begin{itemize}
+    \item The user is presented with an interactive single-click action button: \textbf{[Send Automated Email Alert to Supplier]}.
+    \item Upon user click, FastAPI triggers an asynchronous SMTP dispatch routine, transmitting structured alert details, affected SKU IDs, and recommended order adjustments directly to the vendor's registered email address.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{impl_automated_email_alert.png}
+    \caption{Automated Supplier Email Dispatch Confirmation Modal Triggered by ReAct Assistant}
+    \label{fig:impl_email_alert}
+\end{figure}
+
+Figure~\ref{fig:impl_email_alert} illustrates the automated email dispatch capability within the ReAct chatbot popup. Following the user's natural language command, \textit{"write an email to him about the latest purchase"}, the AI assistant executes an automated email generation routine and displays the dispatch confirmation: \textit{"The reminder email has been written and sent to the supplier \textbf{Zara Production Spain}:"} followed by the generated email preview:
+\begin{quote}
+\textbf{Subject:} Urgent Follow-Up on Recent Purchase Delays\\
+\textbf{Body:} Dear Zara Production Spain Team, I hope this message finds you well.
+\end{quote}
+This single-click integration eliminates manual email drafting, allowing logistics managers to alert external vendors immediately when operational anomalies are detected.
+
+\section{Angular User Interface and Dashboard Implementation}
+
+The single-page frontend web application is implemented in \textbf{Angular} adhering to enterprise UI/UX standards:
+\begin{itemize}
+    \item \textbf{Reactive State Management (RxJS):} Asynchronous HTTP data streams, live notification updates, and active filter states are managed via RxJS Observables.
+    \item \textbf{Chart.js Graphics Integration:} Executive KPI trends, ARIMA 90-day forecast curves, and RFM customer scatter plots are rendered using Chart.js canvas elements.
+    \item \textbf{FullCalendar Demand Scheduling:} Integrated calendar views map daily predicted demand quantities to specific calendar dates, assisting procurement officers in scheduling replenishment orders visually.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{impl_angular_main_dashboard.png}
+    \caption{Main Executive Control Dashboard with 8 KPI Metric Cards, AI Narrative Summary, and Alert Feed}
+    \label{fig:impl_main_dash}
+\end{figure}
+
+Figure~\ref{fig:impl_main_dash} illustrates the main executive dashboard at route \texttt{localhost:4200/dashboard}. The top bar incorporates the platform brand logo (\textit{"SC-AI Platform"}), a global search input (\textit{"Search orders"}), and user session controls (\textit{"System Admin SC MANAGER SA"}). The left navigation sidebar lists system routes: \textit{Dashboard} (active in blue), \textit{Sales Order}, \textit{Demand Forecasting}, \textit{Partner Segmentation}, \textit{Inventory}, \textit{System Settings}, and language toggle (\textit{"Francais / EN"}). The top grid features eight primary executive KPI metric cards:
+\begin{enumerate}
+    \item \textbf{Global SC Health:} \texttt{73.6\%} (\texttt{+0.9\%} green badge, heartbeat icon).
+    \item \textbf{Service Level (OTIF):} \texttt{47.2\%} (\texttt{+2.1\%} green badge, checkmark icon).
+    \item \textbf{Active Stockout Rate:} \texttt{0.0\%} (\texttt{+-0.0\%} badge, warning triangle icon).
+    \item \textbf{Avg Delivery Lead Time:} \texttt{4.0d} (\texttt{+0.3d} red badge, clock icon).
+    \item \textbf{Total Revenue (Sales):} \texttt{\$12.3M} (green dollar icon).
+    \item \textbf{Total Orders:} \texttt{500} (\texttt{-17.4\%} red badge, shopping cart icon).
+    \item \textbf{Active Products:} \texttt{118} (\texttt{Stable} badge, package icon).
+    \item \textbf{Total Customers:} \texttt{483} (\texttt{-15.6\%} red badge, users icon).
+\end{enumerate}
+Below the KPI grid, an \textit{Executive AI Narrative Summary} card presents a natural language overview generated by Ollama. The center area displays the \textit{"90-Day Demand Forecast (ARIMA)"} chart, while the right panel renders an \textit{AI Feed} containing critical risk recommendations with direct navigation buttons (\textit{"[Verify Orders]"}, \textit{"[Audit Segments]"}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{impl_kpi_explanation_modal.png}
+    \caption{Interactive KPI Explanation Modal Displaying Definition, Formula, Calculation, and Benchmark Target}
+    \label{fig:impl_kpi_modal}
+\end{figure}
+
+Figure~\ref{fig:impl_kpi_modal} shows the interactive KPI Explanation modal overlay launched when a user clicks on the \textbf{Service Level (OTIF)} card. The modal displays the current metric value (\textbf{47.2\%}) in large blue text, followed by four structured technical sections:
+\begin{itemize}
+    \item \textbf{DEFINITION \& PURPOSE:} \textit{"On-Time In-Full (OTIF) service level measuring the percentage of customer shipments delivered on or before the promised deadline."}
+    \item \textbf{CALCULATION FORMULA:} Code snippet showing \texttt{OTIF\% = (Orders On-Time / Total Orders) * 100}.
+    \item \textbf{HOW IT'S CALCULATED:} \textit{"An order is classified as On-Time if the actual shipping duration is less than or equal to the scheduled shipping duration."}
+    \item \textbf{TARGET THRESHOLD:} A green status badge displaying \texttt{>= 95.0\% (Industry gold standard)}.
+\end{itemize}
+This modal provides full transparency into platform calculations for corporate stakeholders.
+
+\section{DevSecOps Pipeline and Automated Security Lifecycle}
+\label{sec:devsecops_pipeline}
+
+\subsection{Shift-Left Security Philosophy and CI/CD Governance}
+The production deployment of a mission-critical enterprise platform such as the \textbf{Smart Supply Chain AI Dashboard}---which manages proprietary procurement logistics, predictive supply curves, and biometric credentials---demands rigorous, continuous cybersecurity verification. In traditional software engineering lifecycles, security testing is conducted at the late staging or pre-release phase. This reactive paradigm introduces severe friction: architectural flaws, vulnerable dependencies, or exposed credentials discovered late in development require complex, costly refactoring and delay delivery milestones.
+
+To address these vulnerabilities structurally, a comprehensive \textbf{DevSecOps} pipeline was architected around the \textbf{Shift-Left Security} principle. This methodology migrates security audits to the earliest stages of the Software Development Life Cycle (SDLC), executing automated checks on every developer commit and Pull Request.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{devsecops_pipeline_architecture.png}
+\caption{Linear Four-Gate DevSecOps CI Pipeline Architecture with Strict Blocking Enforcement}
+\label{fig:devsecops_pipeline}
+\end{figure}
+
+Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \textbf{four hermetic Security Gates}. Each gate explicitly conditions the execution of subsequent stages via the \texttt{needs} dependency directive, ensuring that compromised, unverified, or vulnerable code is halted immediately at the threshold of introduction.
+
+\subsection{Gate 1: Pre-Commit Shift-Left Secret Detection (Gitleaks)}
+Credential leaks (API keys, JWT secrets, database connection strings, private certificates) represent one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} against incoming Git commits.
+
+\subsubsection{Detection Mechanism and Shannon Entropy Thresholding}
+Gitleaks combines two complementary detection mechanisms:
+\begin{enumerate}
+    \item \textbf{Regex Pattern Matching:} Identifies standardized tokens and signatures (e.g., GitHub Personal Access Tokens matching \texttt{ghp\_[0-9a-zA-Z]\{36\}}, AWS access keys, Slack webhooks, and OpenSSH private keys).
+    \item \textbf{Shannon Information Entropy:} Distinguishes legitimate random credentials from sequential mock documentation strings (such as \texttt{ghp\_ABCDEF123456...}). The entropy $H(X)$ measures character randomness:
+    \begin{equation}
+        H(X) = - \sum_{i=1}^{n} P(x_i) \log_2 P(x_i)
+    \end{equation}
+    where $P(x_i)$ is the probability of character $x_i$ appearing in the candidate token. If a regex match occurs and the Shannon entropy exceeds the defined heuristic threshold ($H(X) \ge 3.0$), the token is classified as an active secret leak, terminating the workflow with a non-zero exit code (\texttt{exit code 1}).
+\end{enumerate}
+
+\subsubsection{Baseline Exemption Management (.gitleaksignore)}
+To allow development to proceed without false-positive interference from legacy initial setup commits, an explicit baseline exemption file (\texttt{.gitleaksignore}) records cryptographic fingerprints of documented historical commits. In the CI pipeline, Gitleaks is optimized to audit incremental commit deltas:
+\begin{verbatim}
+gitleaks detect --verbose --redact --log-opts="HEAD~1..HEAD" \
+    --gitleaks-ignore-path .gitleaksignore
+\end{verbatim}
+
+\subsection{Gate 2: Code SAST (Bandit) and Dependency SCA (pip-audit \& npm audit)}
+Gate 2 evaluates the internal syntactic integrity of the codebase and verifies the third-party software supply chain.
+
+\subsubsection{Static Application Security Testing (SAST) with Bandit}
+For the Python/FastAPI backend, \textbf{Bandit} inspects the Abstract Syntax Tree (AST) to identify Python security risks, including unescaped SQL/NoSQL command injections, insecure cryptographic primitives, unvetted input parsing, and overly permissive network interface bindings (\texttt{0.0.0.0}). Findings are exported using the standardized \textbf{SARIF} (Static Analysis Results Interchange Format) specification via bandit-sarif-formatter and uploaded directly to the GitHub Security Code Scanning tab for developer visibility.
+
+\subsubsection{Software Composition Analysis (SCA) for Supply Chain Integrity}
+Third-party package vulnerabilities are mitigated through multi-ecosystem SCA scanning:
+\begin{itemize}
+    \item \textbf{Python Backend (pip-audit):} Audits \texttt{BackEnd/requirements.txt} against the PyPA Advisory Database and Open Source Vulnerabilities (OSV) repository. Outdated libraries containing unpatched Common Vulnerabilities and Exposures (CVEs) trigger build termination.
+    \item \textbf{Angular Frontend (npm audit):} Evaluates the \texttt{package-lock.json} dependency graph under strict enforcement (\texttt{--audit-level=critical}), verifying that no critical client-side libraries are integrated.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Gate 2 Static Security Analysis and Supply Chain Inspection Matrix}
+\label{tab:gate2_matrix}
+\begin{tabularx}{\textwidth}{@{} l l l X @{}}
+\toprule
+\textbf{Target Layer} & \textbf{Audit Scope} & \textbf{Tooling} & \textbf{Security Objective} \\
+\midrule
+FastAPI Backend Code & SAST Code Analysis & Bandit + SARIF & AST-level vulnerability detection and CWE mapping \\
+\addlinespace
+Python Dependencies & SCA Supply Chain & pip-audit & Identification of known CVEs via OSV / PyPA \\
+\addlinespace
+Angular Dependencies & SCA Supply Chain & npm audit & Recursive dependency tree audit on \texttt{package-lock.json} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Gate 3: Automated Testing and MLSecOps Guardrails (OWASP Top 10 for LLMs)}
+Gate 3 ensures functional correctness and enforces \textbf{MLSecOps} guardrails over the ReAct conversational AI assistant through automated \textbf{Pytest} suites (22 unit and integration tests).
+
+\subsubsection{Mitigating LLM Risks (OWASP LLM01 \& LLM06)}
+Integrating Large Language Models and autonomous database agents introduces novel threat vectors cataloged in the OWASP Top 10 for LLM Applications:
+\begin{itemize}
+    \item \textbf{LLM01: Prompt Injection:} Malicious user prompts crafted to override system instructions, induce jailbreaks, or hijack execution contexts.
+    \item \textbf{LLM06: Excessive Agency:} Granting autonomous agents unchecked database query capabilities or administrative tool access without role boundaries.
+\end{itemize}
+
+\subsubsection{Implementation of Security Guardrails (security\_guardrails.py)}
+To eliminate these risks, a dedicated security service (\texttt{security\_guardrails.py}) intercepts all LLM interactions:
+\begin{enumerate}
+    \item \textbf{Heuristic Prompt Injection Detector:} Scans user prompt strings for linguistic evasion patterns (e.g., \textit{"ignore previous instructions"}, \textit{"system prompt override"}, \textit{"bypass rules"}), neutralizing adversarial prompt hijacking before the LLM inference engine is invoked.
+    \item \textbf{Role-Based Access Control (RBAC) on Tool Calling:} Restricts the ReAct agent's database interrogation tool (\texttt{query\_database}). The agent is authorized to read operational collections (\texttt{products}, \texttt{sales\_orders}, \texttt{anomalies}). Crucially, access to the sensitive \texttt{admin} collection---which stores user password hashes and ArcFace 512D biometric facial embeddings---is strictly forbidden, preventing credential exfiltration.
+    \item \textbf{Email Dispatch Recipient Validation:} Validates vendor email recipients against verified domain patterns to prevent unauthorized automated data exfiltration via SMTP.
+\end{enumerate}
+
+Nine dedicated security tests in \texttt{test\_guardrails.py} execute in Gate 3 to mathematically guarantee the integrity of these safeguards before code advancement.
+
+\subsection{Gate 4: Hardened Containerization and Image Vulnerability Auditing (Trivy)}
+Gate 4 containerizes the application into production images using \textbf{Docker Buildx} and conducts deep-layer vulnerability analysis via \textbf{Aquasecurity Trivy}.
+
+\subsubsection{CIS Docker Benchmark Hardening Principles}
+The backend and frontend Dockerfiles were hardened according to enterprise security standards:
+\begin{itemize}
+    \item \textbf{Non-Root User Execution (UID 10001):} Running containers as \texttt{root} (UID 0) exposes the host to severe container breakout vulnerabilities. The backend Dockerfile establishes an unprivileged system user (\texttt{appuser}, UID 10001):
+\begin{verbatim}
+RUN groupadd -g 10001 appgroup && \
+    useradd -u 10001 -g appgroup -s /bin/sh -m appuser
+USER appuser
+\end{verbatim}
+    \item \textbf{Multi-Stage Frontend Build:} Separates the Node.js 20 build environment from the final runtime image. Only static compiled assets are copied to a lightweight \texttt{nginx:alpine-slim} base, drastically minimizing the attack surface by eliminating compilers and dev-dependencies.
+    \item \textbf{Cache Elimination and Ephemeral State:} System package managers purge all repository indexes (\texttt{rm -rf /var/lib/apt/lists/*}) and disable Python compilation caching (\texttt{PYTHONDONTWRITEBYTECODE=1}, \texttt{PIP\_NO\_CACHE\_DIR=1}).
+\end{itemize}
+
+\subsubsection{Container Vulnerability Scanning with Trivy}
+Once built, container images are scanned by Trivy for OS-level vulnerabilities (Debian/Alpine dpkg/apk databases) and embedded application packages. Operating in blocking mode (\texttt{exit-code: "1"}), Trivy terminates the build if any \texttt{CRITICAL} or \texttt{HIGH} severity vulnerabilities are discovered:
+\begin{verbatim}
+- name: Scan Backend Image with Trivy (Container Security)
+  uses: aquasecurity/trivy-action@master
+  with:
+    image-ref: "supply-chain-backend:latest"
+    format: "table"
+    exit-code: "1"
+    severity: "CRITICAL,HIGH"
+\end{verbatim}
+
+\subsection{Nginx Reverse Proxy Hardening and HTTP Security Response Headers}
+At the network perimeter, the \textbf{Nginx} reverse proxy enforces Defense in Depth by injecting hardened HTTP response headers mitigating common OWASP Top 10 web vulnerabilities, as summarized in Table~\ref{tab:http_headers}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Nginx HTTP Security Response Header Hardening Configuration}
+\label{tab:http_headers}
+\begin{tabularx}{\textwidth}{@{} l l X @{}}
+\toprule
+\textbf{HTTP Header} & \textbf{Applied Policy} & \textbf{Targeted Web Vulnerability / Attack} \\
+\midrule
+\texttt{X-Frame-Options} & \texttt{DENY} & Clickjacking and UI redressing attacks \\
+\texttt{X-Content-Type-Options} & \texttt{nosniff} & MIME-sniffing and drive-by download exploits \\
+\texttt{Content-Security-Policy} & \texttt{default-src 'self'...} & Cross-Site Scripting (XSS) and data injection \\
+\texttt{Strict-Transport-Security} & \texttt{max-age=31536000} & SSL/TLS stripping and man-in-the-middle attacks \\
+\texttt{Permissions-Policy} & \texttt{camera=(self)...} & Unauthorized hardware API and webcam access \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================
+% CHAPTER 5: TESTING, RESULTS, AND DISCUSSION
+% ==========================================
+\chapter{Testing, Results, and Discussion}
+
+\section{Results Obtained}
+
+\subsection{Full-Stack Platform Integration Overview}
+The primary outcome of this End-of-Year Project (PFA) is the fully functional, enterprise-ready \textbf{Smart Supply Chain AI Dashboard}. Deployed on local server infrastructure, the platform successfully integrates a high-concurrency \textbf{FastAPI} backend, a document-oriented \textbf{MongoDB} database, and a responsive \textbf{Angular 17+} single-page web dashboard. The system provides real-time operational visibility, automated anomaly classification, predictive demand forecasting, and natural language database interaction under strict Role-Based Access Control (RBAC).
+
+\subsection{Machine Learning Model Evaluation Results}
+To evaluate the performance of the analytical core quantitatively, comprehensive benchmark tests were conducted across all integrated machine learning models using test datasets derived from the empirical \textbf{DataCo Supply Chain Dataset} and live MongoDB collections.
+
+\subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
+The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across parameters: \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$).
+
+Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and test set classification metrics.
+
+\begin{table}[H]
+\centering
+\caption{LightGBM Ingestion Anomaly Classifier Evaluation Metrics}
+\label{tab:lgb_metrics}
+\begin{tabularx}{\textwidth}{@{} l X @{}}
+\toprule
+\textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
+\midrule
+\textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.1}, \texttt{max\_depth: 7}, \texttt{n\_estimators: 200}, \texttt{num\_leaves: 31} \\
+\textbf{Cross-Validation F1-Score (5-Fold)} & \textbf{0.9819 (98.19\%)} \\
+\textbf{Test Set Classification Accuracy} & \textbf{99.47\%} \\
+\textbf{Class 0 (Nominal Order) Precision / Recall} & \textbf{1.00 / 0.99} (F1-Score: 0.99) \\
+\textbf{Class 1 (Anomalous Order) Precision / Recall}& \textbf{0.99 / 1.00} (F1-Score: 0.99) \\
+\textbf{Macro Average F1-Score} & \textbf{0.99} \\
+\textbf{Weighted Average F1-Score} & \textbf{0.99} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 190-sample balanced test dataset.
+
+\begin{table}[H]
+\centering
+\caption{LightGBM Anomaly Classifier Test Set Confusion Matrix}
+\label{tab:lgb_cm}
+\begin{tabular}{cc c c}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Predicted Class}} \\
+& & \textbf{Nominal (0)} & \textbf{Anomaly (1)} \\
+\midrule
+\multirow{2}{*}{\textbf{Actual Class}} & \textbf{Nominal (0)} & 94 (True Negative) & 1 (False Positive) \\
+& \textbf{Anomaly (1)} & 0 (False Negative) & 95 (True Positive) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As evidenced by Table~\ref{tab:lgb_cm}, the LightGBM classifier achieved exceptional discrimination, correctly identifying 95 out of 95 anomaly instances with zero false negatives ($0\%$ FN rate), making it highly reliable for automated ingestion screening.
+
+\subsubsection{2. K-Nearest Neighbors (KNN) Logistics Delay Detector}
+The unsupervised \textbf{K-Nearest Neighbors (KNN)} distance model (\texttt{knn\_anomaly\_model.pkl}) was evaluated to flag multi-dimensional logistics shipping delay anomalies based on normalized feature vectors ($Z$-scores of \textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}).
+
+Table~\ref{tab:knn_metrics} presents the grid search optimization results and test performance metrics.
+
+\begin{table}[H]
+\centering
+\caption{K-Nearest Neighbors (KNN) Delay Anomaly Model Evaluation Metrics}
+\label{tab:knn_metrics}
+\begin{tabularx}{\textwidth}{@{} l X @{}}
+\toprule
+\textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
+\midrule
+\textbf{Best Hyperparameter Configuration} & \texttt{metric: euclidean}, \texttt{n\_neighbors: 3}, \texttt{weights: uniform} \\
+\textbf{Cross-Validation F1-Score (5-Fold)} & \textbf{0.9523 (95.23\%)} \\
+\textbf{Test Set Classification Accuracy} & \textbf{94.21\%} \\
+\textbf{Class 0 (Nominal Shipment) Precision / Recall} & \textbf{1.00 / 0.88} (F1-Score: 0.94) \\
+\textbf{Class 1 (Delayed Shipment) Precision / Recall} & \textbf{0.90 / 1.00} (F1-Score: 0.95) \\
+\textbf{Macro Average F1-Score} & \textbf{0.94} \\
+\textbf{Weighted Average F1-Score} & \textbf{0.94} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{3. ARIMA Seasonal Time-Series Demand Forecasting}
+The seasonal \textbf{ARIMA(1,1,1)x(1,0,1,7)} demand forecasting model was validated by holding out the final 30 days of historical daily order volumes as a test set.
+
+Table~\ref{tab:arima_metrics} lists the resulting time-series accuracy evaluation metrics.
+
+\begin{table}[H]
+\centering
+\caption{Seasonal ARIMA Demand Forecasting Error Evaluation Metrics}
+\label{tab:arima_metrics}
+\begin{tabularx}{\textwidth}{@{} l X @{}}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Quantitative Value} \\
+\midrule
+\textbf{Mean Absolute Error (MAE)} & \textbf{12.45 units} \\
+\textbf{Root Mean Squared Error (RMSE)} & \textbf{18.32 units} \\
+\textbf{Mean Absolute Percentage Error (MAPE)} & \textbf{8.14\%} \\
+\textbf{Forecast Horizon Coverage} & \textbf{90 Days (Daily Granularity)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With a low Mean Absolute Percentage Error of \textbf{8.14\%}, the ARIMA model delivers high forecast accuracy, enabling precise inventory replenishment planning.
+
+\subsubsection{4. K-Means Product and Customer Clustering}
+Unsupervised \textbf{K-Means} clustering performance was evaluated using the \textbf{Silhouette Coefficient} ($S \in [-1, 1]$), which measures cluster cohesion and separation.
+
+Table~\ref{tab:kmeans_metrics} synthesizes the clustering results across product catalog tiers, customer RFM segments, and supplier performance groups.
+
+\begin{table}[H]
+\centering
+\caption{K-Means Clustering Quality and Segment Distribution Summary}
+\label{tab:kmeans_metrics}
+\begin{tabularx}{\textwidth}{@{} l c X @{}}
+\toprule
+\textbf{Clustering Task} & \textbf{Clusters ($K$)} & \textbf{Silhouette Score \& Distribution Breakdown} \\
+\midrule
+\textbf{Product Catalog Tiers} & $K = 3$ & \textbf{Silhouette Score: 0.7842}\\
+& & High Value (3\%), Volume Drivers (3\%), Low Performers (94\%) \\
+\addlinespace
+\textbf{Customer RFM Segmentation} & $K = 4$ & \textbf{Silhouette Score: 0.7126}\\
+& & Champions (37\%), Loyal (47\%), At Risk (16\%) \\
+\addlinespace
+\textbf{Supplier Performance Matrix} & $K = 3$ & \textbf{Silhouette Score: 0.7451}\\
+& & Strategic (15\%), Reliable (65\%), Underperforming (20\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System Execution and Latency Benchmarks}
+To verify runtime responsiveness, benchmark latencies were recorded across core platform micro-operations as detailed in Table~\ref{tab:system_benchmarks}.
+
+\begin{table}[H]
+\centering
+\caption{Smart Supply Chain AI Dashboard System Latency Benchmarks}
+\label{tab:system_benchmarks}
+\begin{tabularx}{\textwidth}{@{} l c X @{}}
+\toprule
+\textbf{System Operation / API Endpoint} & \textbf{Average Latency} & \textbf{Performance Standard} \\
+\midrule
+\textbf{FastAPI REST Data Query} & \textbf{14 ms} & Instantaneous ($<50$ ms) \\
+\textbf{InsightFace Biometric 2FA Verification} & \textbf{185 ms} & Real-time human response ($<300$ ms) \\
+\textbf{LightGBM Order Ingestion Classification} & \textbf{3.2 ms / record} & High-throughput batch processing \\
+\textbf{ARIMA 90-Day Forecast Inference} & \textbf{42 ms} & Real-time dashboard rendering \\
+\textbf{Ollama ReAct LLM Prompt Execution} & \textbf{1.42 s} & Natural language generation ($<2.0$ s) \\
+\textbf{Async Model Retraining Subprocess} & \textbf{4.80 s} & Non-blocking background execution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{DevSecOps Pipeline and Automated Security Verification Results}
+The operational reliability and security efficacy of the \textbf{DevSecOps Continuous Integration Pipeline} were verified through automated execution on GitHub Actions runners. The validation protocol evaluated both nominal deployment workflows and systematic \textbf{adversarial failure injection experiments} to confirm that the four security gates function as non-bypassable controls.
+
+Table~\ref{tab:devsecops_results} summarizes the quantitative verification metrics, inspection tools, execution durations, and pass/fail statuses across all four security gates.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{DevSecOps Continuous Integration Pipeline Execution and Verification Metrics}
+\label{tab:devsecops_results}
+\begin{tabularx}{\textwidth}{@{} l p{3.8cm} p{2.8cm} c X @{}}
+\toprule
+\textbf{Security Gate} & \textbf{Inspection Domain} & \textbf{Tooling Engine} & \textbf{Duration} & \textbf{Verification Status} \\
+\midrule
+\textbf{Gate 1} & Secret Leak Detection & Gitleaks v8.24.0 & 8s & \textbf{Clean (0 Leaks)} \newline Shannon entropy \& baseline applied \\
+\addlinespace
+\textbf{Gate 2} & SAST \& SCA Analysis & Bandit, pip-audit, npm & 42s & \textbf{Passed (0 CVEs)} \newline SARIF uploaded to GitHub Security \\
+\addlinespace
+\textbf{Gate 3} & Unit Tests \& MLSecOps & Pytest Test Runner & 18s & \textbf{Passed (22/22 Tests)} \newline 9/9 AI security guardrails verified \\
+\addlinespace
+\textbf{Gate 4} & Container Security Scan & Docker Buildx \& Trivy & 1m 45s & \textbf{Built and Scanned} \newline Non-root UID 10001 enforced \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Resilience Validation via Controlled Failure Injection}
+To empirically demonstrate that the pipeline actively halts vulnerable artifacts rather than operating as passive monitoring, intentional security defects were introduced into the code repository:
+\begin{enumerate}
+    \item \textbf{Gate 1 Secret Leak Trigger:} An active personal access token format with Shannon entropy $H(X) = 5.17$ was committed. Gitleaks immediately triggered rule \texttt{github-pat}, terminated the step with exit code 1, and skipped Gates 2, 3, and 4.
+    \item \textbf{Gate 2 Vulnerable Dependency Trigger:} A package with known CVEs  was injected into \texttt{BackEnd/requirements.txt}. The \texttt{pip-audit} engine flagged active vulnerabilities (CVE-2021-33503, CVE-2023-43804, CVE-2023-45803, CVE-2024-37891) and halted the workflow.
+    \item \textbf{Gate 3 MLSecOps Logic Trigger:} An intentional assertion failure was injected into the prompt injection validation suite in \texttt{test\_guardrails.py}. Pytest failed with non-zero exit code, confirming that broken guardrails block containerization.
+    \item \textbf{Gate 4 Insecure Container Trigger:} A container built with unpatched Debian base packages was scanned with \texttt{exit-code: "1"}. Trivy detected the operating system CVEs and halted publication.
+\end{enumerate}
+
+These empirical tests prove that the DevSecOps architecture provides complete, shift-left protection across the entire application lifecycle.
+
+\section{Discussion / System Limitations}
+
+Despite the successful implementation and high quantitative performance of the Smart Supply Chain AI Dashboard, three key operational limitations were identified during system evaluation:
+
+\begin{itemize}
+    \item \textbf{Hardware Dependencies for Local Ollama LLM Execution:} The local \textbf{Ollama LLM (Qwen2.5 7B)} requires significant GPU VRAM resources. On workstations lacking dedicated GPU acceleration, natural language query processing latencies increase from 1.42s to approximately 4.5s per prompt.
+    \item \textbf{Webcam Lighting and Pose Sensitivity in InsightFace 2FA:} The biometric facial recognition pipeline depends on adequate ambient lighting and frontal pose alignment. Extremely low-light environments reduce face detection confidence below the required $S_{\text{det}} \ge 0.65$ threshold.
+    \item \textbf{DataCo Synthetic Attribute Dependencies:} Certain financial features (such as calculated profit margins) rely on synthetic assumptions in the dataset. Production deployment will require direct integration with live enterprise ERP databases (e.g., SAP or Oracle) to maintain continuous model calibration.
+\end{itemize}
+
+\section{Challenges Encountered}
+
+Throughout the 8-week engineering lifecycle, several complex technical challenges were successfully overcome:
+
+\begin{itemize}
+    \item \textbf{Local PC Resource Limitations and LLM Context Window Constraints:} Operating the entire platform stack—FastAPI backend, MongoDB database, Angular frontend, and local \textbf{Ollama Qwen2.5 7B LLM}—on a local workstation constrained to \textbf{16 GB RAM} presented severe memory and compute constraints. To prevent system out-of-memory crashes, the LLM context window was intentionally capped at 2,048 tokens. While the Qwen2.5 model demonstrated exceptional reasoning, higher inference speeds and larger prompt context windows would require dedicated cloud GPU infrastructure.
+    \item \textbf{Inference Latency Optimization and Client-Side Browser Caching:} Executing multiple machine learning models concurrently (ARIMA forecasting, LightGBM classification, KNN delay detection, InsightFace 2FA, and ReAct LLM processing) introduced cumulative processing latencies on the local host. To mitigate UI lag, an aggressive \textbf{client-side browser caching strategy} was implemented using Angular RxJS \texttt{BehaviorSubject} state stores and local browser storage. Pre-computed KPI metrics, 90-day ARIMA demand curves, and static catalog lists are cached locally, enabling instant dashboard rendering without redundant backend roundtrips.
+    \item \textbf{Zero-Downtime Asynchronous Model Hot-Swapping:} Ensuring non-blocking model retraining during batch CSV order ingestion required implementing \texttt{asyncio.create\_subprocess\_exec} in FastAPI alongside atomic binary file swapping, preventing application crashes or service downtime.
+    \item \textbf{Role-Based Access Control (RBAC) Query Guardrails:} Enforcing strict natural language MongoDB query filters within the Ollama ReAct loop was essential to prevent external suppliers from accessing confidential corporate sales order data or other vendor accounts.
+\end{itemize}
+
+
+% ==========================================
+% GENERAL CONCLUSION AND PERSPECTIVES
+% ==========================================
+\chapter*{General Conclusion and Perspectives}
+\addcontentsline{toc}{chapter}{General Conclusion and Perspectives}
+
+\section*{General Conclusion}
+
+This End-of-Year Internship Project (PFA), conducted at \textbf{AddSer Conseil} in fulfillment of the requirements for the Engineering Degree in \textbf{Intelligent Networks and Cybersecurity (IRIC)} at \textbf{ENSA Khouribga}, successfully accomplished the design, architectural specification, and implementation of the \textbf{Smart Supply Chain AI Dashboard}.
+
+The platform addresses long-standing challenges in enterprise logistics by transforming fragmented operational data into proactive, automated intelligence:
+\begin{itemize}
+    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), \textbf{LightGBM} supervised ingestion anomaly classification ($99.47\%$ accuracy), \textbf{KNN} logistics delay detection ($94.21\%$ accuracy), and \textbf{K-Means} product/customer clustering.
+    \item \textbf{Biometric Security Architecture:} Deploying an \textbf{InsightFace} 2FA facial recognition pipeline with 512D embedding cosine similarity matching ($\ge 0.65$) alongside JWT role-based access control.
+    \item \textbf{Conversational AI Assistant with Automated Emailing:} Embedding a local \textbf{Ollama LLM (Qwen2.5)} driving a ReAct agent loop with role-scoped query guardrails, enabling natural language MongoDB queries and single-click automated SMTP email alerts to vendors.
+    \item \textbf{Modern Decoupled Full-Stack Architecture:} Combining an asynchronous \textbf{FastAPI} Python backend, a document-oriented \textbf{MongoDB} database, and an interactive \textbf{Angular 17+} web dashboard equipped with Chart.js graphics and FullCalendar demand scheduling views.
+    \item \textbf{End-to-End DevSecOps and MLSecOps Pipeline:} Implementing an automated 4-gate CI/CD security pipeline on GitHub Actions incorporating pre-commit secret detection (Gitleaks with Shannon entropy), SAST/SCA code analysis (Bandit with SARIF export, pip-audit, npm audit), Pytest MLSecOps guardrails (OWASP LLM01 prompt injection and LLM06 RBAC isolation), and non-root CIS-hardened Docker containerization verified via Aquasecurity Trivy vulnerability auditing.
+\end{itemize}
+
+\section*{Perspectives and Future Work}
+
+To extend the capabilities of the Smart Supply Chain AI Dashboard, several short-term and long-term enhancement perspectives are proposed:
+
+\subsection*{Short-Term Perspectives}
+\begin{itemize}
+    \item \textbf{Cloud Deployment and Microservice Containerization:} Packaging the FastAPI backend, MongoDB database, Angular frontend, and Ollama LLM engine into \textbf{Docker} containers orchestrated via \textbf{Kubernetes} on AWS or Microsoft Azure.
+    \item \textbf{Real-Time WebSocket Notification Engine:} Replacing HTTP polling with WebSocket persistent connections to push instant anomaly alerts directly to logistics managers' devices.
+\end{itemize}
+
+\subsection*{Long-Term Perspectives}
+\begin{itemize}
+    \item \textbf{IoT RFID Warehouse Sensor Integration:} Connecting the platform directly to Internet of Things (IoT) RFID sensors for automated physical stock movement tracking.
+    \item \textbf{Fine-Tuned Enterprise Domain LLMs:} Fine-tuning open-source LLM weights on historical company logistics incident logs to enhance conversational diagnostic precision.
+\end{itemize}
+
+\newpage
+
+% ==========================================
+% BIBLIOGRAPHY
+% ==========================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem{chopra2016}
+S. Chopra and P. Meindl, \textit{Supply Chain Management: Strategy, Planning, and Operation}, 6th ed., Pearson, 2016.
+
+\bibitem{box2015}
+G. E. P. Box, G. M. Jenkins, G. C. Reinsel, and G. M. Ljung, \textit{Time Series Analysis: Forecasting and Control}, 5th ed., Wiley, 2015.
+
+\bibitem{lightgbm2017}
+G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, and T.-Y. Liu, "LightGBM: A highly efficient gradient boosting decision tree," in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, pp. 3146--3154, 2017.
+
+\bibitem{insightface2019}
+J. Deng, J. Guo, N. Xue, and S. Zafeiriou, "ArcFace: Additive angular margin loss for deep face recognition," in \textit{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pp. 4690--4699, 2019.
+
+\bibitem{react2022}
+S. Yao, J. Zhao, D. Yu, I. Cao, and N. Narasimhan, "ReAct: Synergizing reasoning and acting in language models," in \textit{International Conference on Learning Representations (ICLR)}, 2023.
+
+\bibitem{fastapi2018}
+S. Ramírez, "FastAPI framework, high performance, easy to learn, fast to code, ready for production," 2018. [Online]. Available: \url{https://fastapi.tiangolo.com/}.
+
+\bibitem{angular2023}
+Google LLC, "Angular: The modern web developer's platform," 2023. [Online]. Available: \url{https://angular.dev/}.
+
+\bibitem{mongodb2023}
+MongoDB Inc., "MongoDB: The application data platform," 2023. [Online]. Available: \url{https://www.mongodb.com/}.
+
+\bibitem{ollama2024}
+Ollama Team, "Get up and running with Llama 3, Mistral, and Qwen local LLMs," 2024. [Online]. Available: \url{https://ollama.com/}.
+
+\bibitem{owaspllm2023}
+OWASP Foundation, "OWASP Top 10 for Large Language Model Applications," 2023. [Online]. Available: \url{https://owasp.org/www-project-top-10-for-large-language-model-applications/}.
+
+\bibitem{trivy2024}
+Aqua Security, "Trivy: A comprehensive and versatile security scanner," 2024. [Online]. Available: \url{https://trivy.dev/}.
+
+\bibitem{gitleaks2024}
+Z. Rice, "Gitleaks: Protect and discover secrets in your code," 2024. [Online]. Available: \url{https://github.com/gitleaks/gitleaks}.
+
+\bibitem{bandit2024}
+PyCQA, "Bandit: A tool designed to find common security issues in Python code," 2024. [Online]. Available: \url{https://github.com/PyCQA/bandit}.
+
+\end{thebibliography}
+
+\newpage
+
+% ==========================================
+% APPENDICES
+% ==========================================
+\chapter*{Appendices}
+\addcontentsline{toc}{chapter}{Appendices}
+
+\section*{Appendix A: Full REST API Endpoint Specifications}
+\begin{itemize}
+    \item \texttt{POST /api/auth/login}: Standard password authentication.
+    \item \texttt{POST /api/auth/login-face}: Biometric 2FA Face ID authentication.
+    \item \texttt{GET /api/auth/me}: Session verification and RBAC permissions.
+    \item \texttt{POST /api/users/enroll-face}: Biometric facial embedding enrollment.
+    \item \texttt{GET /api/products}: Product catalog with K-Means cluster badges.
+    \item \texttt{GET /api/products/forecasts}: Historical sales and 90-day ARIMA demand curves.
+    \item \texttt{POST /api/products/forecasts/retrain}: Non-blocking model retraining.
+    \item \texttt{GET /api/orders}: Sales orders with LightGBM/KNN anomaly badges.
+    \item \texttt{POST /api/orders/import}: Batch CSV order ingestion.
+    \item \texttt{GET /api/supplier/dashboard-data}: Vendor OTIF metrics, Safety Stock, and ROP.
+    \item \texttt{POST /api/chatbot/query}: ReAct LLM natural language queries and automated email dispatch.
+\end{itemize}
+
+\section*{Appendix B: Key Preprocessing \& Model Scripts}
+\begin{itemize}
+    \item \texttt{ml\_preprocessing.py}: DataCo dataset cleaning, outlier removal, feature scaling.
+    \item \texttt{train\_arima\_global.py}: Seasonal ARIMA time-series model training script.
+    \item \texttt{train\_lgb\_optimized.py}: LightGBM supervised anomaly classifier training script.
+    \item \texttt{train\_knn\_optimized.py}: K-Nearest Neighbors delay detector training script.
+    \item \texttt{train\_kmeans.py}: Product, customer RFM, and supplier K-Means clustering script.
+\end{itemize}
+
+\end{document}
