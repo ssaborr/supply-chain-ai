@@ -5,7 +5,9 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Smart Supply Chain Backend"
     MONGODB_URI: str = "mongodb://localhost:27017"
     DATABASE_NAME: str = "smart_supply_chain"
-    JWT_SECRET_KEY: str = "3595f50f28b7ca2586c8a24c56e7a9568b91f9099f6f8f4caa6ce64b99e7d3e9"
+    # No default: the signing key must be supplied through the environment.
+    # A hardcoded fallback would ship a known secret with the source code.
+    JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 120
 

@@ -70,8 +70,10 @@ jobs:
 
       - name: Run Bandit (FastAPI Python SAST)
         run: |
+          # Always produce SARIF for the Security tab, then enforce the gate
+          # on MEDIUM and HIGH findings (LOW noise does not block delivery).
           bandit -r BackEnd/app -f sarif -o bandit-results.sarif --exit-zero
-          bandit -r BackEnd/app -ll -f screen || true
+          bandit -r BackEnd/app -ll -f screen
 
       - name: Upload Bandit SARIF to GitHub Security Tab
         uses: github/codeql-action/upload-sarif@v4
@@ -137,6 +139,8 @@ jobs:
         working-directory: ./BackEnd
         env:
           PYTHONPATH: .
+          # Ephemeral CI-only signing key; never used outside the test runner.
+          JWT_SECRET_KEY: "ci-test-only-not-a-real-secret"
         run: |
           python -m pytest tests -v
 
