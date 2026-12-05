@@ -84,7 +84,9 @@ async def retrain_demand_forecast(db, product_id: Optional[int] = None):
                 hist_docs.append({
                     "date": date_str,
                     "sales": sales_val,
-                    "forecast": sales_val * 0.95,
+                    # Historical rows are actuals.  Do not fabricate a
+                    # "forecast" from the actual value (sales * 0.95).
+                    "forecast": None,
                     "product_id": 0
                 })
             if hist_docs:
@@ -192,7 +194,14 @@ async def retrain_demand_forecast(db, product_id: Optional[int] = None):
             })
             
         await db["forecasts"].delete_many({"sales": None, "product_id": product_id})
-        
+
+        # Clean up historical rows created by the old seed/import code, which
+        # stored ``forecast = sales * 0.95``.  Historical rows are actuals.
+        await db["forecasts"].update_many(
+            {"sales": {"$ne": None}},
+            {"$set": {"forecast": None}}
+        )
+
         if new_future_docs:
             await db["forecasts"].insert_many(new_future_docs)
             

@@ -54,30 +54,40 @@ async def rebuild_ml_datasets_from_db(db):
     # feature engineering: calculate sales, profit margin, delay delta, and discount ratios
     anomaly_records = []
     item_rows = []
-    
+
+    # Sort chronologically so the scaler below can be fit on the past only.
+    orders.sort(key=lambda d: str(d.get("order_date", "")))
+
     for doc in orders:
         lines = doc.get("order_lines", [])
         if not lines:
             continue
-            
+
         total_quantity = sum(line.get("quantity", 0) for line in lines)
-        total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines) or (doc.get("order_profit", 0.0) / 0.15 if doc.get("order_profit", 0.0) != 0 else 100.0)
-        profit_margin = doc.get("order_profit", 0.0) / total_sales if total_sales != 0 else 0.0
-        
+        total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines)
+        if total_sales <= 0:
+            # Do not invent revenue/profit from a magic margin constant.
+            continue
+        profit_margin = doc.get("order_profit", 0.0) / total_sales
+        scheduled_shipment = float(doc.get("scheduled_shipment", 0) or 0)
+
+        # Outcomes.  ``delay_delta`` and ``status`` are labels/badges only.
         delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
-        
+        is_fraud = 1 if doc.get("status") == "SUSPECTED_FRAUD" else 0
+        is_delay_anomaly = 1 if delay_delta > 3 else 0
+
         discounts = [products_map[l["product_sku"]]["discount"] for l in lines if l.get("product_sku") in products_map]
         discount_ratio = sum(discounts) / len(discounts) if discounts else 0.0
-        
-        is_fraud = 1 if doc.get("status") == "SUSPECTED_FRAUD" else 0
-        
+
         anomaly_records.append({
-            'delay_delta': float(delay_delta),
             'Order Item Quantity': float(total_quantity),
             'Sales': float(total_sales),
             'profit_margin': float(profit_margin),
             'discount_ratio': float(discount_ratio),
-            'is_fraud': int(is_fraud)
+            'scheduled_shipment': scheduled_shipment,
+            'delay_delta': float(delay_delta),
+            'is_fraud': int(is_fraud),
+            'is_delay_anomaly': int(is_delay_anomaly)
         })
         
         # We also unpack items for daily demand forecasting datasets
@@ -103,13 +113,17 @@ async def rebuild_ml_datasets_from_db(db):
             
     df_anomaly = pd.DataFrame(anomaly_records)
     df_anomaly.to_csv(paths["anomaly_raw"], index=False)
-    
-    # scale features using StandardScaler so the model doesn't bias large numbers
-    anomaly_cols = ['delay_delta', 'Order Item Quantity', 'Sales', 'profit_margin', 'discount_ratio']
+
+    # Scale features using a scaler fit on the earliest 80% of orders only.
+    # Fitting on the full dataset (the old behaviour) leaked test statistics
+    # into training.  ``delay_delta`` is intentionally not a feature.
+    anomaly_cols = ['Order Item Quantity', 'Sales', 'profit_margin', 'discount_ratio']
     if len(df_anomaly) > 1:
+        split_at = max(1, int(len(df_anomaly) * 0.8))
         scaler = StandardScaler()
+        scaler.fit(df_anomaly[anomaly_cols].iloc[:split_at])
         X_scaled = pd.DataFrame(
-            scaler.fit_transform(df_anomaly[anomaly_cols]),
+            scaler.transform(df_anomaly[anomaly_cols]),
             columns=anomaly_cols
         )
         X_scaled['is_fraud'] = df_anomaly['is_fraud'].values
@@ -151,31 +165,35 @@ async def rebuild_ml_datasets_from_db(db):
             recency = (snapshot_date - last_order).days
             frequency = data["order_count"]
             monetary = data["sales"]
-            
+
             rfm_records.append({
                 "Customer Id": int(c_id),
                 "Recency": float(recency),
                 "Frequency": float(frequency),
                 "Monetary": float(monetary)
             })
-            
-            # Update customer RFM score in MongoDB client collection
-            rfm_score = min(100.0, float(monetary / 250.0))
-            await db["client"].update_one(
-                {"id": str(c_id)},
-                {"$set": {"rfm_score": rfm_score}}
-            )
-            
+
         df_rfm = pd.DataFrame(rfm_records)
         df_rfm.to_csv(paths["rfm_raw"], index=False)
-        
+
+        # RFM score is a percentile of monetary value, not ``monetary / 250``.
+        # The old formula arbitrarily capped most customers at 100.
+        monetary_rank = df_rfm["Monetary"].rank(pct=True, method="average") * 100.0
+        for (_, row), score in zip(df_rfm.iterrows(), monetary_rank):
+            await db["client"].update_one(
+                {"id": str(row["Customer Id"])},
+                {"$set": {"rfm_score": round(float(score), 2)}}
+            )
+
         if len(df_rfm) > 1:
+            split_at = max(1, int(len(df_rfm) * 0.8))
             scaler_rfm = StandardScaler()
+            scaler_rfm.fit(df_rfm[['Recency', 'Frequency', 'Monetary']].iloc[:split_at])
             rfm_scaled = pd.DataFrame(
-                scaler_rfm.fit_transform(df_rfm[['Recency', 'Frequency', 'Monetary']]),
+                scaler_rfm.transform(df_rfm[['Recency', 'Frequency', 'Monetary']]),
                 columns=['Recency_scaled', 'Frequency_scaled', 'Monetary_scaled']
             )
-            rfm_scaled['Customer Id'] = df_rfm['Customer Id']
+            rfm_scaled['Customer Id'] = df_rfm['Customer Id'].values
             rfm_scaled.to_csv(paths["rfm_scaled"], index=False)
         else:
             df_rfm.to_csv(paths["rfm_scaled"], index=False)

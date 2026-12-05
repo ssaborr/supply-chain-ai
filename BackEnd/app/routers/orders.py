@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import httpx
 from app.services.ml_update import retrain_all_models_task
+from app.services.ml_features import build_fraud_features, build_delay_features
 
 logger = logging.getLogger("orders_router")
 
@@ -19,6 +20,8 @@ router = APIRouter(prefix="/orders", tags=["Orders"])
 
 LGB_MODEL_DATA = None
 LGB_MODEL_MTIME = 0
+KNN_MODEL_DATA = None
+KNN_MODEL_MTIME = 0
 
 def load_lgb_model():
     global LGB_MODEL_DATA, LGB_MODEL_MTIME
@@ -34,40 +37,94 @@ def load_lgb_model():
             pass
     return LGB_MODEL_DATA
 
+def load_knn_model():
+    global KNN_MODEL_DATA, KNN_MODEL_MTIME
+    model_path = r"c:\Users\Sabor\Desktop\project\processed_data\knn_anomaly_model.pkl"
+    if os.path.exists(model_path):
+        try:
+            mtime = os.path.getmtime(model_path)
+            if KNN_MODEL_DATA is None or mtime > KNN_MODEL_MTIME:
+                with open(model_path, "rb") as f:
+                    KNN_MODEL_DATA = pickle.load(f)  # nosec B301
+                KNN_MODEL_MTIME = mtime
+        except Exception:
+            pass
+    return KNN_MODEL_DATA
+
 @router.get("")
 async def list_orders(limit: int = 500, db = Depends(get_db), current_admin: dict = Depends(require_admin_role)):
     products_map = {int(p["sku"]): {"category": p.get("category", "Unknown"), "discount": p.get("discount", 0.0)} async for p in db["products"].find()}
     model_data = load_lgb_model()
+    knn_data = load_knn_model()
     orders = []
 
     async for doc in db["sales_orders"].find().sort("id", -1).limit(limit):
         doc["mongo_id"] = str(doc.pop("_id"))
         lines = doc.get("order_lines", [])
         total_quantity = sum(line.get("quantity", 0) for line in lines)
-        total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines) or (doc.get("order_profit", 0.0) / 0.15 if doc.get("order_profit", 0.0) != 0 else 100.0)
-        profit_margin = doc.get("order_profit", 0.0) / total_sales
-        
+        total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines) or 0.0
+        profit_margin = doc.get("order_profit", 0.0) / total_sales if total_sales else 0.0
+
         doc["category"] = products_map.get(lines[0].get("product_sku"), {}).get("category", "Unknown") if lines else "Unknown"
         discounts = [products_map[l["product_sku"]]["discount"] for l in lines if l.get("product_sku") in products_map]
         discount_ratio = sum(discounts) / len(discounts) if discounts else 0.0
-        
+
+        # Post-delivery outcome.  Shown as an "observed delay" badge only; it
+        # is never passed to the fraud classifier.
         delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
+
         is_lgb_fraud = 0
+        fraud_probability = 0.0
         if model_data:
             try:
-                features = pd.DataFrame([[float(delay_delta), float(total_quantity), float(total_sales), float(profit_margin), float(discount_ratio)]], columns=model_data["features"])
-                is_lgb_fraud = int(model_data["model"].predict(features)[0])
+                features = build_fraud_features(
+                    model_data,
+                    quantity=total_quantity,
+                    sales=total_sales,
+                    profit_margin=profit_margin,
+                    discount_ratio=discount_ratio,
+                    # Deliberately do not pass delay_delta for live scoring.
+                    delay_delta=None,
+                )
+                if hasattr(model_data["model"], "predict_proba"):
+                    fraud_probability = float(model_data["model"].predict_proba(features)[0][1])
+                    threshold = float(model_data.get("decision_threshold", 0.5))
+                    is_lgb_fraud = int(fraud_probability >= threshold)
+                else:
+                    is_lgb_fraud = int(model_data["model"].predict(features)[0])
+            except Exception:
+                pass
+
+        # KNN delay-risk model: pre-shipment features only.
+        delay_risk = 0
+        if knn_data and knn_data.get("target") == "is_delay_anomaly":
+            try:
+                delay_features = build_delay_features(
+                    knn_data,
+                    scheduled_shipment=float(doc.get("scheduled_shipment", 0) or 0),
+                    quantity=total_quantity,
+                    sales=total_sales,
+                    profit_margin=profit_margin,
+                    discount_ratio=discount_ratio,
+                )
+                scaled = knn_data["scaler"].transform(delay_features)
+                delay_risk = int(knn_data["knn"].predict(scaled)[0])
             except Exception:
                 pass
 
         user_verdict = doc.get("user_verdict")
-        anomaly_status = "unusual" if (is_lgb_fraud == 1 or doc.get("status") == "SUSPECTED_FRAUD") else ("delay anomaly" if delay_delta > 3 else "valid")
+        # Base the badge only on model output.  ``Order Status`` is the
+        # ground-truth label and must not be read back as a prediction.
+        anomaly_status = "unusual" if is_lgb_fraud == 1 else ("delay anomaly" if delay_risk == 1 else "valid")
 
         doc.update({
             "anomaly_status": anomaly_status,
             "user_verdict": user_verdict,
             "user_description": doc.get("user_description"),
             "delay_delta": delay_delta,
+            "delay_risk": delay_risk,
+            "fraud_probability": round(fraud_probability, 4),
+            "observed_delay_anomaly": bool(delay_delta > 3),
             "total_quantity": total_quantity,
             "total_sales": total_sales,
             "profit_margin": profit_margin,
@@ -138,12 +195,43 @@ async def explain_overview(language: Optional[str] = None, db = Depends(get_db),
 @router.get("/top-products")
 async def get_top_products(db = Depends(get_db), current_admin: dict = Depends(require_admin_role)):
     products = {int(p["sku"]): {"name": p.get("name", f"SKU {p['sku']}"), "price": p.get("price", 0.0)} async for p in db["products"].find()}
-    from collections import Counter
+    from collections import Counter, defaultdict
+
     qty_counter = Counter()
+    monthly_qty = defaultdict(Counter)
     async for order in db["sales_orders"].find():
+        month_key = None
+        try:
+            parsed = pd.to_datetime(order.get("order_date"), errors="coerce")
+            if not pd.isna(parsed):
+                month_key = parsed.strftime("%Y-%m")
+        except Exception:
+            month_key = None
+
         for line in order.get("order_lines", []):
-            qty_counter[int(line.get("product_sku"))] += int(line.get("quantity", 0))
-            
+            sku = int(line.get("product_sku"))
+            qty = int(line.get("quantity", 0))
+            qty_counter[sku] += qty
+            if month_key:
+                monthly_qty[month_key][sku] += qty
+
+    # Use the latest two real months present in the data, not a fabricated
+    # sku-parity formula.
+    months = sorted(monthly_qty.keys())
+    current_month = months[-1] if months else None
+    previous_month = months[-2] if len(months) >= 2 else None
+
+    def _change_for(sku):
+        if not current_month:
+            return "0%", True
+        current = monthly_qty[current_month][sku]
+        previous = monthly_qty[previous_month][sku] if previous_month else 0
+        if previous <= 0:
+            pct = 0.0 if current <= 0 else 100.0
+        else:
+            pct = (current - previous) / previous * 100.0
+        return f"{pct:+.0f}%", pct >= 0
+
     images = [
         "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120",
         "https://images.unsplash.com/photo-1539185441755-769473a23570?w=120",
@@ -151,14 +239,18 @@ async def get_top_products(db = Depends(get_db), current_admin: dict = Depends(r
         "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120",
         "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120"
     ]
-    return [{
-        "name": products.get(sku, {}).get("name", f"Product SKU {sku}"),
-        "sales": f"{qty:,} sold this month",
-        "price": f"${products.get(sku, {}).get('price', 0.0):.2f}",
-        "change": f"{'+' if sku % 2 == 0 else '-'}{(sku % 15) + 5}%",
-        "isPositive": sku % 2 == 0,
-        "image": images[idx % len(images)]
-    } for idx, (sku, qty) in enumerate(qty_counter.most_common(5))]
+    items = []
+    for idx, (sku, qty) in enumerate(qty_counter.most_common(5)):
+        change_text, is_positive = _change_for(sku)
+        items.append({
+            "name": products.get(sku, {}).get("name", f"Product SKU {sku}"),
+            "sales": f"{qty:,} sold this month",
+            "price": f"${products.get(sku, {}).get('price', 0.0):.2f}",
+            "change": change_text,
+            "isPositive": is_positive,
+            "image": images[idx % len(images)],
+        })
+    return items
 
 
 @router.get("/{order_id}/explain")
@@ -171,7 +263,7 @@ async def explain_order(order_id: int, language: Optional[str] = None, db = Depe
     products_map = {int(p["sku"]): p.get("discount", 0.0) async for p in db["products"].find()}
     
     total_quantity = sum(line.get("quantity", 0) for line in lines)
-    total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines) or (doc.get("order_profit", 0.0) / 0.15 if doc.get("order_profit", 0.0) != 0 else 100.0)
+    total_sales = sum(line.get("quantity", 0) * line.get("unitPrice", 0.0) for line in lines) or 0.0
     profit_margin = doc.get("order_profit", 0.0) / total_sales if total_sales != 0 else 0.0
     delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
 
@@ -184,13 +276,16 @@ async def explain_order(order_id: int, language: Optional[str] = None, db = Depe
 
     if model_data and "model" in model_data and "features" in model_data:
         try:
-            features_df = pd.DataFrame([[
-                float(delay_delta),
-                float(total_quantity),
-                float(total_sales),
-                float(profit_margin),
-                float(discount_ratio)
-            ]], columns=model_data["features"])
+            # Use the same pre-outcome contract as live scoring.  Legacy
+            # models that still list delay_delta receive 0.0, not the outcome.
+            features_df = build_fraud_features(
+                model_data,
+                quantity=total_quantity,
+                sales=total_sales,
+                profit_margin=profit_margin,
+                discount_ratio=discount_ratio,
+                delay_delta=None,
+            )
 
             try:
                 import shap
@@ -218,16 +313,20 @@ async def explain_order(order_id: int, language: Optional[str] = None, db = Depe
     if shap_summary:
         shap_details = "\n".join([f"- {feat}: {val:+.4f}" for feat, val in shap_summary.items()])
     else:
-        shap_details = (
-            f"- delay_delta: {delay_delta * 0.5:+.4f}\n"
-            f"- Order Item Quantity: {total_quantity * 0.01:+.4f}\n"
-            f"- Sales: {total_sales * 0.0001:+.4f}\n"
-            f"- profit_margin: {profit_margin * 2.0:+.4f}\n"
-            f"- discount_ratio: {discount_ratio * 1.5:+.4f}"
-        )
+        fallback = {
+            "Order Item Quantity": total_quantity * 0.01,
+            "Sales": total_sales * 0.0001,
+            "profit_margin": profit_margin * 2.0,
+            "discount_ratio": discount_ratio * 1.5,
+            "delay_delta": 0.0,
+        }
+        feature_names = model_data.get("features", ["Order Item Quantity", "Sales", "profit_margin", "discount_ratio"]) if model_data else ["Order Item Quantity", "Sales", "profit_margin", "discount_ratio"]
+        shap_details = "\n".join([f"- {feat}: {fallback.get(feat, 0.0):+.4f}" for feat in feature_names])
 
     user_verdict = doc.get("user_verdict")
-    base_status = "unusual" if (doc.get("status") == "SUSPECTED_FRAUD" or (doc.get("delay_delta", 0) > 3 and doc.get("anomaly_status") != "valid")) else doc.get("anomaly_status", "valid")
+    # Do not read ``Order Status`` here: that is the label the model was
+    # trained on.  Use the model-derived badge stored on the order instead.
+    base_status = doc.get("anomaly_status", "valid")
 
     is_anomaly_resolved = (
         (base_status in ["unusual", "delay anomaly"] and (user_verdict == "True" or user_verdict == "TP" or not user_verdict)) or
@@ -523,21 +622,10 @@ async def import_orders_endpoint(
                 upsert=True
             )
             
-            is_fraud = 1 if status_val == "SUSPECTED_FRAUD" else 0
-            if is_fraud == 1:
-                await db["anomalies"].update_one(
-                    {"sales_order_id": int(order_id)},
-                    {"$set": {
-                        "anomaly": "Suspected Transaction Fraud",
-                        "score": -0.88,
-                        "type": "fraud",
-                        "timestamp": order_date,
-                        "description": f"Fraud warning triggered on payment status: {status_val}.",
-                        "sales_order_id": int(order_id)
-                    }},
-                    upsert=True
-                )
-            elif delay > 3:
+            # Do not create a fraud anomaly from the ground-truth ``status``
+            # column.  ``sync_anomalies_to_db`` runs the trained model after
+            # retraining and writes model-derived badges instead.
+            if delay > 3:
                 await db["anomalies"].update_one(
                     {"sales_order_id": int(order_id)},
                     {"$set": {
@@ -545,13 +633,11 @@ async def import_orders_endpoint(
                         "score": float(-0.1 * delay),
                         "type": "delay",
                         "timestamp": order_date,
-                        "description": f"Shipping took {real} days vs promised {scheduled} days.",
+                        "description": f"Observed shipping delay: {real} days vs promised {scheduled} days.",
                         "sales_order_id": int(order_id)
                     }},
                     upsert=True
                 )
-            else:
-                await db["anomalies"].delete_one({"sales_order_id": int(order_id)})
                 
             try:
                 date_parsed = pd.to_datetime(order_date).strftime('%Y-%m-%d')
@@ -563,14 +649,17 @@ async def import_orders_endpoint(
                     if exist_fc:
                         await db["forecasts"].update_one(
                             {"_id": exist_fc["_id"]},
-                            {"$inc": {"sales": float(qty)}}
+                            {"$inc": {"sales": float(qty)},
+                             "$set": {"forecast": None}}
                         )
                     else:
                         await db["forecasts"].insert_one({
                             "date": date_parsed,
                             "product_id": sku,
                             "sales": float(qty),
-                            "forecast": float(qty * 0.95)
+                            # Historical actuals must not carry a fake
+                            # "forecast" derived from the actual value.
+                            "forecast": None
                         })
             except Exception:
                 pass

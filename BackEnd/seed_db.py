@@ -442,7 +442,9 @@ def seed_database():
                 "date": row["ds"].strftime('%Y-%m-%d'),
                 "product_id": int(row["product_id"]),
                 "sales": float(row["y"]),
-                "forecast": float(row["y"] * 0.95)
+                # Actuals only.  A historical "forecast" of y * 0.95 is the
+                # actual value leaked back as a prediction.
+                "forecast": None
             })
                 
         if forecast_docs:

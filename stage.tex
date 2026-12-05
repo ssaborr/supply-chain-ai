@@ -159,7 +159,7 @@ The core of the system lies in its four machine learning pipelines:
 \begin{itemize}
     \item For 90-day demand forecasting, we rely on a seasonal \textbf{ARIMA} model.
     \item To detect anomalies in prices or discounts while batch-order ingestion goes on, our pipeline uses a \textbf{LightGBM} classifier.
-    \item For identifying shipment delays, a \textbf{K-Nearest Neighbors (KNN)} model is used.
+    \item For estimating late-delivery risk before shipment, a \textbf{K-Nearest Neighbors (KNN)} classifier is used, with the observed delay treated as the label rather than an input.
     \item Product categorization and customer RFM segmentation are handled by \textbf{K-Means} algorithms.
 \end{itemize}
 
@@ -282,7 +282,7 @@ In traditional enterprise logistics, decision-makers are facing major challenges
 To overcome these, the main objective of this internship was to develop a zero-downtime, intelligent control center. The concrete technical and functional goals given for the project were:
 \begin{itemize}
     \item \textbf{Functional and Technical Specification (MOD350 / MOD360):} Create complete architectural design documents containing user personas, mockups, data schemas, and API contracts. This task had to be done during an initial 2-week Agile design phase.
-    \item \textbf{Multi-Model Machine Learning Integration:} Develop seasonal ARIMA time series models for 90-day predicting of product demand and daily residual stochastic simulation of noise. Implement LightGBM supervised classification to detect discount anomalies during CSV/XLSX order ingestion. Deploy multi-dimensional K-Nearest Neighbors (KNN) algorithms to find logistics delay anomalies. Use K-Means Clustering to determine product tiers and client RFM groups.
+    \item \textbf{Multi-Model Machine Learning Integration:} Develop seasonal ARIMA time series models for 90-day predicting of product demand and daily residual stochastic simulation of noise. Implement LightGBM supervised classification to detect discount anomalies during CSV/XLSX order ingestion. Deploy a K-Nearest Neighbors (KNN) delay-risk classifier that uses only pre-shipment features, with the observed delivery delay as the label. Use K-Means Clustering to determine product tiers and client RFM groups.
     \item \textbf{Biometric Security and RBAC:} Combine an InsightFace facial recognition 2FA pipeline that checks the cosine similarity to implement an extra layer of security for login. Make sure that the strict JWT role-based access control is only for Admins and Suppliers.
     \item \textbf{Conversational AI Agent with Guardrails \& Emailing:} Develop a ReAct conversational agent with local Ollama LLM (Qwen2.5) which allows all the application users to make queries over MongoDB in a natural language also send automated email alerts to suppliers.
     \item \textbf{Zero-Downtime Hot-Swapping Ingestion:} Carry out asynchronous model retraining during live batch file ingestion without blocking by using \texttt{asyncio.create\_subprocess\_exec}.
@@ -365,7 +365,7 @@ Artificial Intelligence brings the element of prediction and predecisioning from
 \begin{itemize}
     \item \textbf{Predictive Time-Series Demand Analytics (Demand Forecast):} Time-series methods such as ARIMA(p, d, q)x(P, D, Q)s look at the past pattern of orders to forecast future changes in the volume of work.
     \item \textbf{Supervised Machine Learning Anomaly Classification for Real-Time Ingestion:} Gradient boosting algorithms like LightGBM analyze multivariate features of the transaction attributes to identify discount policy violators that are unauthorized during the loading of data.
-    \item \textbf{Unsupervised Anomaly Recognition and Tier Clustering:} K-Nearest Neighbors (KNN) detects delays in deliveries, and K-Means does the customer RFM classification and automatically sorts the products into performance tiers (e.g., High Value, Volume Drivers, Low Performers) without human intervention.
+    \item \textbf{Supervised Delay-Risk and Tier Clustering:} A K-Nearest Neighbors (KNN) classifier estimates late-delivery risk from pre-shipment features while the observed delay is used only as its training label; K-Means performs the customer RFM classification and automatically sorts the products into performance tiers (e.g., High Value, Volume Drivers, Low Performers) without human intervention.
     \item \textbf{Generative AI, Automated Emails, and Natural Language Interfaces:} The integration of Local Large Language Models (LLMs) and ReAct agent loops allows users to query NoSQL DBs with natural language, i.e., human-like speech, and automatically send email notifications to suppliers.
 \end{itemize}
 
@@ -713,7 +713,7 @@ As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar char
     \label{fig:eda_delay}
 \end{figure}
 
-Figure~\ref{fig:eda_delay} plots the histogram and Kernel Density Estimation (KDE) curve of shipping delay deviation ($\Delta_{\text{delay}} = \text{Days for shipping (real)} - \text{Days for shipment (scheduled)}$). The distribution exhibits a sharp, dominant peak centered precisely at $\Delta_{\text{delay}} = 0$ days, representing shipments fulfilled on schedule. Crucially, the chart reveals a right-skewed tail extending from $+1$ to $+4$ days, capturing severe fulfillment bottlenecks where actual delivery lead times exceeded carrier SLA targets. This continuous deviation distribution serves as the primary multi-dimensional input space for the K-Nearest Neighbors (KNN) unsupervised delay anomaly detector.
+Figure~\ref{fig:eda_delay} plots the histogram and Kernel Density Estimation (KDE) curve of shipping delay deviation ($\Delta_{\text{delay}} = \text{Days for shipping (real)} - \text{Days for shipment (scheduled)}$). The distribution exhibits a sharp, dominant peak centered precisely at $\Delta_{\text{delay}} = 0$ days, representing shipments fulfilled on schedule. Crucially, the chart reveals a right-skewed tail extending from $+1$ to $+4$ days, capturing severe fulfillment bottlenecks where actual delivery lead times exceeded carrier SLA targets. This continuous deviation distribution is used to construct the \texttt{is\_delay\_anomaly} label ($\Delta_{\text{delay}} > 3$ days) for the KNN delay-risk classifier; it is not used as an input feature, because it is only observed after delivery.
 
 \begin{figure}[H]
     \centering
@@ -761,13 +761,13 @@ Figure~\ref{fig:eda_shipping_modes} presents a grouped bar chart comparing actua
 Figure~\ref{fig:eda_rfm_scatter} visualizes the multi-dimensional customer feature space by plotting \textbf{Recency} (days elapsed since last order) on the horizontal axis against \textbf{Monetary Total} (lifetime gross spend in USD) on the vertical axis, with point colors denoting customer \textbf{Frequency} (total order count). The scatter plot reveals distinct natural client groupings: a dense cluster of high-monetary, low-recency active clients in the upper-left, and a sparse trail of high-recency dormant clients extending to the right. This structural distribution forms the mathematical foundation for unsupervised K-Means customer RFM segmentation ($K=4$).
 
 \subsection{Feature Engineering and Scaled Export Collections}
-The preprocessing script generated five specialized feature matrices saved into the \texttt{processed\_data/} directory for downstream model training:
+The preprocessing script generated five specialized feature matrices saved into the \texttt{processed\_data/} directory for downstream model training. All supervised artefacts follow one rule: \emph{outcome columns are never model inputs.}
 \begin{itemize}
-    \item \textbf{anomaly\_features\_scaled.csv:} Standardized features (\textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) scaled via \texttt{StandardScaler} ($z = \frac{x - \mu}{\sigma}$) for LightGBM and KNN anomaly model training.
+    \item \textbf{anomaly\_features\_raw.csv / anomaly\_features\_scaled.csv:} Four ingestion-time attributes (\textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) used by the LightGBM and KNN classifiers. The file also exports \texttt{delay\_delta}, \texttt{is\_fraud}, and \texttt{is\_delay\_anomaly} as \emph{labels/outcomes only}; they are not part of the feature vector. The standardized export is fit on the earliest 80\% of orders and then applied to all rows, so test-period means and variances never enter the scaler.
     \item \textbf{rfm\_features\_scaled.csv:} Aggregated customer-level Recency (days since last order), Frequency (total unique orders), and Monetary (total gross spend) features scaled for K-Means customer segmentation.
     \item \textbf{product\_daily\_demand.csv \& global\_daily\_demand.csv:} Daily time-series aggregated order quantities ($y$) and sales volumes (\texttt{sales\_volume}) for ARIMA and Meta Prophet 90-day seasonal demand forecasting.
     \item \textbf{product\_ml\_features.csv:} Product-level mean demand ($\mu_D$), standard deviation ($\sigma_D$), coefficient of variation ($\text{CV} = \sigma_D / \mu_D$), and average supplier lead times for stockout risk scoring.
-    \item \textbf{delay\_features.csv:} Detailed lead time breakdown metrics (\textbf{Config Prep Delay}, \textbf{Config Internal Delay}, \textbf{Config Transport Delay}, \textbf{Actual Scheduled Shipment}) for supplier OTIF matrix evaluation.
+    \item \textbf{delay\_features.csv:} Scheduling-time inputs (\textbf{scheduled\_shipment}, quantity, sales, margin, discount ratio, order month, order weekday) plus the observed \texttt{is\_delay\_anomaly} label. The previous target-derived columns (\textit{Actual Internal Delay}, \textit{Actual Transport Delay}, and \textit{Actual Scheduled Shipment} taken from real shipping days) were removed because they encoded the answer directly.
 \end{itemize}
 
 \section{Development Environment and Technologies}
@@ -823,10 +823,10 @@ Figure~\ref{fig:impl_face_enroll} depicts the biometric facial enrollment modal 
 \section{Anomaly Detection Engine Implementation}
 
 \subsection{LightGBM Supervised Ingestion Anomaly Classifier}
-During batch file import (\texttt{POST /api/orders/import}), incoming order records are screened in real-time by a trained \textbf{LightGBM Supervised Classifier} (\texttt{lgb\_anomaly\_model.pkl}):
+During batch file import (\texttt{POST /api/orders/import}), incoming order records are screened by a trained \textbf{LightGBM Supervised Classifier} (\texttt{lgb\_anomaly\_model.pkl}):
 \begin{itemize}
-    \item \textbf{Feature Evaluation:} Analyzes \textbf{price}, \textbf{discount\_rate}, \textbf{order\_item\_quantity}, and \textbf{profit\_margin}.
-    \item \textbf{Classification Output:} Assigns a binary boolean flag \textbf{is\_anomalous\_discount}. Sales orders flagged with unauthorized discount overrides are tagged immediately and stored in the \texttt{anomalies} collection.
+    \item \textbf{Feature Evaluation:} Uses only information available at order creation: \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The post-delivery field \texttt{delay\_delta} and the ground-truth \texttt{Order Status} are excluded from the feature vector.
+    \item \textbf{Classification Output:} Assigns a model-derived anomaly probability; the sales-order badge is computed from the classifier output rather than by reading the ground-truth \texttt{SUSPECTED\_FRAUD} status back from the database.
 \end{itemize}
 
 \begin{figure}[H]
@@ -838,11 +838,11 @@ During batch file import (\texttt{POST /api/orders/import}), incoming order reco
 
 Figure~\ref{fig:impl_anomaly_orders} shows the main Sales Order management interface at route \texttt{/sales-order}. The top control header incorporates a search input field (\textit{"Search orders..."}), a blue \textit{"Import Orders"} button for launching batch CSV uploads, and table pagination controls showing \textit{"121 - 130 of 500"} total orders. The core data table displays ten structured columns: \texttt{IDENTIFIER} (\textit{SO19497, SO19496, SO19444, SO19380...}), \texttt{ORDER DATE}, \texttt{SHIPMENT DATE}, \texttt{STATUS} (\textit{Pending}, \textit{Delivered}, \textit{Canceled}), \texttt{DURATION} (\textit{3 days, 5 days, 6 days}), \texttt{ORDER PROFIT} (highlighting negative financial losses in red text such as \textit{\$-69.59} and \textit{\$-28.69}), \texttt{CLIENT}, \texttt{ANOMALY}, \texttt{CATEGORY}, and \texttt{ACTION} (\textit{"Details"} button). The \texttt{ANOMALY} column renders color-coded ML classification badges: green \texttt{VALID} for nominal orders, yellow \texttt{DELAY ANOMALY} for logistics lead time variances, and red \texttt{UNUSUAL} for LightGBM-flagged discount anomalies.
 
-\subsection{K-Nearest Neighbors (KNN) Logistics Delay Detector}
-Logistics shipping delay anomalies are detected using an unsupervised \textbf{K-Nearest Neighbors (KNN)} distance model (\texttt{knn\_anomaly\_model.pkl}):
+\subsection{K-Nearest Neighbors (KNN) Logistics Delay-Risk Classifier}
+Logistics delay risk is estimated by a supervised \textbf{K-Nearest Neighbors (KNN)} classifier (\texttt{knn\_anomaly\_model.pkl}):
 \begin{itemize}
-    \item \textbf{Multi-Dimensional Distance Metric:} Evaluates normalized feature space ($Z$-scores of \textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, and \textbf{profit\_margin}).
-    \item \textbf{Distance Score Thresholding:} Transactions falling beyond $k = 5$ neighbor distance thresholds are flagged as logistics delay anomalies, allowing logistics managers to investigate delayed shipments proactively.
+    \item \textbf{Pre-Shipment Feature Space:} Evaluates normalized \textbf{scheduled\_shipment}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The delivery outcome \texttt{delay\_delta} is the \emph{label} (\texttt{is\_delay\_anomaly} $= 1$ when the observed delay exceeds three days), not an input feature.
+    \item \textbf{Probability Thresholding:} The fitted classifier returns a late-delivery probability; orders above the model threshold are surfaced as \texttt{DELAY ANOMALY} so logistics managers can investigate them before the shipment outcome is known. Observed delays are exposed separately as \texttt{observed\_delay\_anomaly}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -852,7 +852,7 @@ Logistics shipping delay anomalies are detected using an unsupervised \textbf{K-
     \label{fig:impl_knn_scatter}
 \end{figure}
 
-Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly diagnostic view on the Sales Order page. The left panel, titled \textit{"Order Anomaly Distribution"}, renders an interactive Chart.js scatter plot mapping Sales Volume (\$1k to \$10k log scale) on the X-axis against Profit Margin \% (-14\% to +4\%) on the Y-axis. Green dots represent valid baseline orders, red dots denote LightGBM-classified unusual transactions, and orange dots indicate KNN-detected delay anomalies. Below the scatter plot, a summary bar details selected order \textbf{SO9063} (Client C5274, \textit{Girls' Apparel}, Sales: \$14,370.00, Profit: \$-190.65, Margin: -1.3\%, Model Status: \texttt{UNUSUAL}). The right panel, titled \textit{"Sales Order Anomaly Analysis"} (bearing a red \texttt{LIGHTGBM CLASSIFIER} badge), compares SO9063 features against valid baselines via horizontal progress bars: Sales Volume (\$14,370 vs \$24,982 baseline) and Order Item Quantity (300 units vs 175 baseline). The lower section, \textit{"NEAREST NEIGHBORS VOTING (K=5)"}, displays a voting summary bar showing \textit{"1 / 5 unusual neighbors"} with a green \texttt{KNN Anomaly Risk: 20\%} badge, alongside individual neighbor distance rows (\textit{SO16013, SO19528, SO24453, SO23948}) with distances ranging from 0.058 to 0.114.
+Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly diagnostic view on the Sales Order page. The left panel, titled \textit{"Order Anomaly Distribution"}, renders an interactive Chart.js scatter plot mapping Sales Volume (\$1k to \$10k log scale) on the X-axis against Profit Margin \% (-14\% to +4\%) on the Y-axis. Green dots represent valid baseline orders, red dots denote LightGBM-classified unusual transactions, and orange dots indicate KNN-detected delay anomalies. Below the scatter plot, a summary bar details selected order \textbf{SO9063} (Client C5274, \textit{Girls' Apparel}, Sales: \$14,370.00, Profit: \$-190.65, Margin: -1.3\%, Model Status: \texttt{UNUSUAL}). The right panel, titled \textit{"Sales Order Anomaly Analysis"} (bearing a red \texttt{LIGHTGBM CLASSIFIER} badge), compares SO9063 features against valid baselines via horizontal progress bars: Sales Volume (\$14,370 vs \$24,982 baseline) and Order Item Quantity (300 units vs 175 baseline). The lower section, \textit{"NEAREST NEIGHBORS VOTING (K=5)"}, displays a voting summary bar showing \textit{"1 / 5 unusual neighbors"} with a green \texttt{KNN Anomaly Risk: 20\%} badge, alongside individual neighbor distance rows (\textit{SO16013, SO19528, SO24453, SO23948}) with distances ranging from 0.058 to 0.114. The screenshot predates the leakage-free retrain; the final grid search selected $k=3$ with Manhattan distance (Table~\ref{tab:knn_metrics}).
 
 \begin{figure}[H]
     \centering
@@ -1287,72 +1287,104 @@ The primary outcome of this End-of-Year Project (PFA) is the fully functional, e
 \subsection{Machine Learning Model Evaluation Results}
 To evaluate the performance of the analytical core quantitatively, comprehensive benchmark tests were conducted across all integrated machine learning models using test datasets derived from the empirical \textbf{DataCo Supply Chain Dataset} and live MongoDB collections.
 
-\subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
-The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across parameters: \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$).
+\subsection{Data Leakage Remediation}
+An audit of the original training and dashboard code identified several leakage paths that inflated the first round of metrics. The following corrections were applied before the results in this section were produced:
+\begin{itemize}
+    \item \textbf{Split before balancing:} the earlier scripts duplicated minority rows (random oversampling) \emph{before} the train/test split and before cross-validation. Identical rows therefore appeared in both training and test folds. The corrected pipeline performs a stratified split first, keeps the test set untouched, and uses \texttt{class\_weight='balanced'} (LightGBM) instead of duplicate rows.
+    \item \textbf{No post-outcome features:} \texttt{delay\_delta} (actual shipping days minus scheduled days) and \texttt{Order Status} are outcomes. Both were removed from the fraud feature vector. They remain available only as labels or as a separate, clearly labelled observed-delay badge.
+    \item \textbf{Train-only scaling:} \texttt{StandardScaler} is now fit on the earliest 80\% of orders and applied to the remaining rows; the previous full-dataset fit leaked test-period means and variances.
+    \item \textbf{Delay model target separation:} the KNN delay model uses \texttt{scheduled\_shipment}, quantity, sales, margin, and discount ratio as inputs, and learns from the observed \texttt{is\_delay\_anomaly} label. The old version used the delivery outcome as an input.
+    \item \textbf{Dashboard forecast integrity:} historical rows no longer store a fabricated \texttt{forecast = sales * 0.95} or in-sample fitted values. Only future rows carry a forecast. The product volume multiplier (\texttt{qty * 1.5}), the parity-based month-over-month \texttt{change}, and the \texttt{order\_profit / 0.15} revenue fallback were also removed.
+\end{itemize}
+Consequently, the pre-remediation numbers (LightGBM 99.47\% accuracy / 0.9819 CV F1 and KNN 94.21\% accuracy / 0.9523 CV F1) are \emph{not} reproducible under leakage-free evaluation and are retained here only as a record of the leakage impact.
 
-Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and test set classification metrics.
+\subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
+The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was retrained on 180,519 DataCo order records to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
+
+Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and untouched-test metrics.
 
 \begin{table}[H]
 \centering
-\caption{LightGBM Ingestion Anomaly Classifier Evaluation Metrics}
+\caption{LightGBM Ingestion Anomaly Classifier Evaluation Metrics (Leakage-Free)}
 \label{tab:lgb_metrics}
 \begin{tabularx}{\textwidth}{@{} l X @{}}
 \toprule
 \textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
 \midrule
-\textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.1}, \texttt{max\_depth: 7}, \texttt{n\_estimators: 200}, \texttt{num\_leaves: 31} \\
-\textbf{Cross-Validation F1-Score (5-Fold)} & \textbf{0.9819 (98.19\%)} \\
-\textbf{Test Set Classification Accuracy} & \textbf{99.47\%} \\
-\textbf{Class 0 (Nominal Order) Precision / Recall} & \textbf{1.00 / 0.99} (F1-Score: 0.99) \\
-\textbf{Class 1 (Anomalous Order) Precision / Recall}& \textbf{0.99 / 1.00} (F1-Score: 0.99) \\
-\textbf{Macro Average F1-Score} & \textbf{0.99} \\
-\textbf{Weighted Average F1-Score} & \textbf{0.99} \\
+\textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.01}, \texttt{max\_depth: 7}, \texttt{n\_estimators: 50}, \texttt{num\_leaves: 31} \\
+\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.0439 (4.39\%)} \\
+\textbf{Deployment Probability Threshold (prevalence-matched)} & \textbf{0.5202} \\
+\textbf{Test Set Classification Accuracy} & \textbf{96.35\%} \\
+\textbf{Test Set ROC-AUC} & \textbf{0.5826} \\
+\textbf{Class 0 (Nominal) Precision / Recall} & \textbf{0.98 / 0.99} (F1-Score: 0.98) \\
+\textbf{Class 1 (Anomaly) Precision / Recall} & \textbf{0.02 / 0.02} (F1-Score: 0.02) \\
+\textbf{Macro Average F1-Score} & \textbf{0.50} \\
+\textbf{Weighted Average F1-Score} & \textbf{0.96} \\
+\textbf{Majority-Class Baseline Accuracy} & \textbf{97.75\%} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 190-sample balanced test dataset.
+Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-order untouched test set.
 
 \begin{table}[H]
 \centering
-\caption{LightGBM Anomaly Classifier Test Set Confusion Matrix}
+\caption{LightGBM Anomaly Classifier Test Set Confusion Matrix (Leakage-Free)}
 \label{tab:lgb_cm}
 \begin{tabular}{cc c c}
 \toprule
 & & \multicolumn{2}{c}{\textbf{Predicted Class}} \\
 & & \textbf{Nominal (0)} & \textbf{Anomaly (1)} \\
 \midrule
-\multirow{2}{*}{\textbf{Actual Class}} & \textbf{Nominal (0)} & 94 (True Negative) & 1 (False Positive) \\
-& \textbf{Anomaly (1)} & 0 (False Negative) & 95 (True Positive) \\
+\multirow{2}{*}{\textbf{Actual Class}} & \textbf{Nominal (0)} & 34,773 (True Negative) & 519 (False Positive) \\
+& \textbf{Anomaly (1)} & 799 (False Negative) & 13 (True Positive) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-As evidenced by Table~\ref{tab:lgb_cm}, the LightGBM classifier achieved exceptional discrimination, correctly identifying 95 out of 95 anomaly instances with zero false negatives ($0\%$ FN rate), making it highly reliable for automated ingestion screening.
+The leakage-free result is materially different from the original claim. With only pre-order attributes, the classifier's ROC-AUC (0.5826) is close to chance, and at the deployed prevalence-matched threshold it recovers only 13 of the 812 holdout anomalies. Its accuracy (96.35\%) is still below the 97.75\% majority-class baseline, and its anomaly F1-score is 0.02. The default 0.5 cut-off would instead flag about 65\% of all orders (23,045 false positives), which is unusable in a dashboard. This is the expected outcome once the two leakage sources are removed: the earlier 99.47\% accuracy was driven by duplicate rows crossing the train/test boundary and by \texttt{delay\_delta}, a post-delivery variable that effectively encoded the label. The honest conclusion is that the current four-feature contract is insufficient for reliable fraud detection; a production system should add legitimate order-time signals (customer segment, market/region, shipping mode, category, and discount policy) or redefine the target as a policy violation rather than the noisy \texttt{SUSPECTED\_FRAUD} status.
 
-\subsubsection{2. K-Nearest Neighbors (KNN) Logistics Delay Detector}
-The unsupervised \textbf{K-Nearest Neighbors (KNN)} distance model (\texttt{knn\_anomaly\_model.pkl}) was evaluated to flag multi-dimensional logistics shipping delay anomalies based on normalized feature vectors ($Z$-scores of \textbf{delay\_delta}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}).
+\subsubsection{2. K-Nearest Neighbors (KNN) Logistics Delay-Risk Classifier}
+The supervised \textbf{K-Nearest Neighbors (KNN)} classifier (\texttt{knn\_anomaly\_model.pkl}) was retrained to estimate late-delivery risk from pre-shipment features: \textbf{scheduled\_shipment}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The label is the observed \texttt{is\_delay\_anomaly} ($\Delta_{\text{delay}} > 3$ days), so the delivery outcome is never an input.
 
-Table~\ref{tab:knn_metrics} presents the grid search optimization results and test performance metrics.
+Table~\ref{tab:knn_metrics} presents the grid search optimization results and untouched-test performance.
 
 \begin{table}[H]
 \centering
-\caption{K-Nearest Neighbors (KNN) Delay Anomaly Model Evaluation Metrics}
+\caption{K-Nearest Neighbors (KNN) Delay-Risk Model Evaluation Metrics (Leakage-Free)}
 \label{tab:knn_metrics}
 \begin{tabularx}{\textwidth}{@{} l X @{}}
 \toprule
 \textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
 \midrule
-\textbf{Best Hyperparameter Configuration} & \texttt{metric: euclidean}, \texttt{n\_neighbors: 3}, \texttt{weights: uniform} \\
-\textbf{Cross-Validation F1-Score (5-Fold)} & \textbf{0.9523 (95.23\%)} \\
-\textbf{Test Set Classification Accuracy} & \textbf{94.21\%} \\
-\textbf{Class 0 (Nominal Shipment) Precision / Recall} & \textbf{1.00 / 0.88} (F1-Score: 0.94) \\
-\textbf{Class 1 (Delayed Shipment) Precision / Recall} & \textbf{0.90 / 1.00} (F1-Score: 0.95) \\
-\textbf{Macro Average F1-Score} & \textbf{0.94} \\
+\textbf{Best Hyperparameter Configuration} & \texttt{metric: manhattan}, \texttt{n\_neighbors: 3}, \texttt{weights: distance} \\
+\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.1525 (15.25\%)} \\
+\textbf{Test Set Classification Accuracy} & \textbf{94.70\%} \\
+\textbf{Test Set ROC-AUC} & \textbf{0.6741} \\
+\textbf{Class 0 (On-Time) Precision / Recall} & \textbf{0.97 / 0.98} (F1-Score: 0.97) \\
+\textbf{Class 1 (Late) Precision / Recall} & \textbf{0.21 / 0.13} (F1-Score: 0.16) \\
+\textbf{Macro Average F1-Score} & \textbf{0.57} \\
 \textbf{Weighted Average F1-Score} & \textbf{0.94} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{table}[H]
+\centering
+\caption{KNN Delay-Risk Classifier Test Set Confusion Matrix (Leakage-Free)}
+\label{tab:knn_cm}
+\begin{tabular}{cc c c}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Predicted Class}} \\
+& & \textbf{On-Time (0)} & \textbf{Late (1)} \\
+\midrule
+\multirow{2}{*}{\textbf{Actual Class}} & \textbf{On-Time (0)} & 34,008 (True Negative) & 699 (False Positive) \\
+& \textbf{Late (1)} & 1,215 (False Negative) & 182 (True Positive) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy is misleading for this imbalanced target: 94.70\% accuracy coincides with a late-delivery F1-score of only 0.16, because 96.1\% of orders are on time. The ROC-AUC of 0.6741 shows that the classifier carries some ranking signal, but the default 0.5 decision threshold favours the majority class. The earlier 94.21\% accuracy / 0.9523 CV F1 was measured on duplicated rows with \texttt{delay\_delta} as an input, so it measured memorisation rather than predictive skill.
 
 \subsubsection{3. ARIMA Seasonal Time-Series Demand Forecasting}
 The seasonal \textbf{ARIMA(1,1,1)x(1,0,1,7)} demand forecasting model was validated by holding out the final 30 days of historical daily order volumes as a test set.
@@ -1494,7 +1526,7 @@ This End-of-Year Internship Project (PFA), conducted at \textbf{AddSer Conseil} 
 
 The platform addresses long-standing challenges in enterprise logistics by transforming fragmented operational data into proactive, automated intelligence:
 \begin{itemize}
-    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), \textbf{LightGBM} supervised ingestion anomaly classification ($99.47\%$ accuracy), \textbf{KNN} logistics delay detection ($94.21\%$ accuracy), and \textbf{K-Means} product/customer clustering.
+    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), a leakage-free \textbf{LightGBM} ingestion anomaly classifier (ROC-AUC $0.5826$; the earlier $99.47\%$ accuracy was traced to train/test duplication and post-outcome features and is not reproducible), a \textbf{KNN} late-delivery risk classifier (ROC-AUC $0.6741$, late-class F1 $0.16$), and \textbf{K-Means} product/customer clustering. The remediation demonstrates that removing leakage changes the reported performance materially and that the fraud feature set still needs enrichment before production use.
     \item \textbf{Biometric Security Architecture:} Deploying an \textbf{InsightFace} 2FA facial recognition pipeline with 512D embedding cosine similarity matching ($\ge 0.65$) alongside JWT role-based access control.
     \item \textbf{Conversational AI Assistant with Automated Emailing:} Embedding a local \textbf{Ollama LLM (Qwen2.5)} driving a ReAct agent loop with role-scoped query guardrails, enabling natural language MongoDB queries and single-click automated SMTP email alerts to vendors.
     \item \textbf{Modern Decoupled Full-Stack Architecture:} Combining an asynchronous \textbf{FastAPI} Python backend, a document-oriented \textbf{MongoDB} database, and an interactive \textbf{Angular 17+} web dashboard equipped with Chart.js graphics and FullCalendar demand scheduling views.
@@ -1591,11 +1623,12 @@ PyCQA, "Bandit: A tool designed to find common security issues in Python code," 
 
 \section*{Appendix B: Key Preprocessing \& Model Scripts}
 \begin{itemize}
-    \item \texttt{ml\_preprocessing.py}: DataCo dataset cleaning, outlier removal, feature scaling.
+    \item \texttt{ml\_preprocessing.py}: DataCo dataset cleaning, outlier removal, leakage-free split/scaling, and label export.
     \item \texttt{train\_arima\_global.py}: Seasonal ARIMA time-series model training script.
-    \item \texttt{train\_lgb\_optimized.py}: LightGBM supervised anomaly classifier training script.
-    \item \texttt{train\_knn\_optimized.py}: K-Nearest Neighbors delay detector training script.
+    \item \texttt{train\_lgb\_optimized.py}: LightGBM supervised anomaly classifier training script (pre-outcome features only).
+    \item \texttt{train\_knn\_optimized.py}: K-Nearest Neighbors late-delivery risk classifier training script.
     \item \texttt{train\_kmeans.py}: Product, customer RFM, and supplier K-Means clustering script.
+    \item \texttt{BackEnd/app/services/ml\_features.py}: Shared training/inference feature contract that prevents column-order drift and blocks post-outcome fields.
 \end{itemize}
 
 \end{document}

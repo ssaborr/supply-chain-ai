@@ -38,8 +38,10 @@ def _get_order_revenue(order):
     if total_sales:
         return total_sales
 
-    order_profit = _to_float(order.get("order_profit", 0.0))
-    return order_profit / 0.15 if order_profit != 0 else 100.0
+    # No line items and no stored total: do not invent revenue from
+    # ``order_profit / 0.15``.  Counting profit as revenue at a magic margin
+    # inflated the dashboard KPI with fabricated data.
+    return 0.0
 
 
 def _get_order_delay(order):

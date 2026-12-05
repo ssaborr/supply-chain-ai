@@ -46,10 +46,12 @@ def train_and_save_kmeans():
     for p in products:
         sku = p["sku"]
         price = p["price"]
-        # Scale volume by 1.5 for dashboard visual realism
+        # Use the real historical quantity.  The old `qty * 1.5` was a
+        # fabricated "visual realism" multiplier that made dashboard volumes
+        # disagree with the underlying orders.
         qty = sales_qty.get(sku, 0)
-        monthly_volume = float(qty * 1.5)
-        
+        monthly_volume = float(qty)
+
         prod_data.append({
             "sku": sku,
             "name": p["name"],

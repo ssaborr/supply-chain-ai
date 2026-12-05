@@ -38,7 +38,9 @@ class DemandForecastBase(BaseModel):
     date: str
     product_id: Optional[int] = None
     sales: Optional[float] = None
-    forecast: float
+    # Historical rows carry actual sales and no forecast; only future rows
+    # have a predicted value.
+    forecast: Optional[float] = None
 
 class DemandForecastCreate(DemandForecastBase):
     pass

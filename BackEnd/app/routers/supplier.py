@@ -153,11 +153,14 @@ async def get_supplier_dashboard_data(
             profit_margin = order.get("order_profit", 0.0) / total_sales if total_sales else 0.0
             
             delay_delta = order.get("real_shipment", 0) - order.get("scheduled_shipment", 0)
-            anomaly_status = "unusual" if order.get("status") == "SUSPECTED_FRAUD" else ("delay anomaly" if delay_delta > 3 else "valid")
-            
+            # Use the model-derived badge written by anomaly_sync.  Do not
+            # read the ground-truth ``status`` label back as a prediction.
+            anomaly_status = order.get("anomaly_status", "valid")
+
             order.update({
                 "anomaly_status": anomaly_status,
                 "delay_delta": delay_delta,
+                "observed_delay_anomaly": bool(delay_delta > 3),
                 "total_quantity": total_quantity,
                 "total_sales": total_sales,
                 "profit_margin": profit_margin,

@@ -464,13 +464,17 @@ export class DemandForecast implements OnInit, AfterViewInit {
     let stockoutThreshold = Infinity;
 
     if (monthForecasts.length > 0) {
-      const forecastValues = monthForecasts.map(f => f.forecast);
-      const mean = forecastValues.reduce((sum, val) => sum + val, 0) / forecastValues.length;
-      const variance = forecastValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / forecastValues.length;
-      const stdDev = Math.sqrt(variance);
-      
-      highDemandThreshold = mean + 1.2 * stdDev;
-      stockoutThreshold = mean + 1.7 * stdDev;
+      const forecastValues = monthForecasts
+        .map(f => f.forecast)
+        .filter((val): val is number => val !== null && val !== undefined);
+      if (forecastValues.length > 0) {
+        const mean = forecastValues.reduce((sum, val) => sum + val, 0) / forecastValues.length;
+        const variance = forecastValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / forecastValues.length;
+        const stdDev = Math.sqrt(variance);
+
+        highDemandThreshold = mean + 1.2 * stdDev;
+        stockoutThreshold = mean + 1.7 * stdDev;
+      }
     }
 
     const currentStock = this.selectedProduct?.current_stock ?? 100;

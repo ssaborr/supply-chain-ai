@@ -43,33 +43,31 @@ async def train_global():
     
     # Predict up to 2026-12-31
     print("Generating predictions...")
-    forecast_hist = model_fit.predict(start=df_ts.index[0], end=df_ts.index[-1])
-    
     max_hist_date = df_ts.index[-1]
     target_end_date = pd.to_datetime("2026-12-31")
     steps = max(90, int((target_end_date - max_hist_date).days) + 5)
     forecast_future = model_fit.forecast(steps=steps)
     
-    # Add noise to forecasts to make it proper and capture tendencies
+    # Add noise to future forecasts to capture residual uncertainty
     np.random.seed(0)
     resid_std = float(np.std(model_fit.resid))
     
     # Clean future forecasts
     forecast_future_vals = (forecast_future.values + np.random.normal(0, resid_std * 0.3, size=len(forecast_future))).clip(min=0.0)
-    forecast_hist_vals = (forecast_hist.values + np.random.normal(0, resid_std * 0.1, size=len(forecast_hist))).clip(min=0.0)
     
     # 5. Insert aggregated history and predictions into forecasts collection under product_id = 0
     print("Cleaning old global forecasts...")
     await db["forecasts"].delete_many({"product_id": 0})
     
     docs = []
-    # Historical points
-    for idx, (dt, row) in enumerate(df_ts.iterrows()):
+    # Historical points: actuals only.  In-sample fitted values are NOT
+    # forecasts; storing them next to actuals is target leakage on the chart.
+    for dt, row in df_ts.iterrows():
         docs.append({
             "date": dt.strftime('%Y-%m-%d'),
             "product_id": 0,
             "sales": float(row['y']),
-            "forecast": float(forecast_hist_vals[idx])
+            "forecast": None
         })
         
     # Future points
