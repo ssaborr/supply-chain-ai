@@ -12,7 +12,7 @@ permissions:
   security-events: write
 
 jobs:
-  # Gate 1: Secret Detection (Shift-Left Pre-Commit Protection)
+  # Gate 1: Secret Detection (Shift-Left CI Protection)
   secret-detection:
     name: "Gate 1: Gitleaks Secret Detection"
     runs-on: ubuntu-latest
@@ -183,7 +183,7 @@ jobs:
           load: true
 
       - name: Scan Backend Image with Trivy (Container Security)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "supply-chain-backend:latest"
           format: "table"
@@ -199,7 +199,7 @@ jobs:
           load: true
 
       - name: Scan Frontend Image with Trivy (Container Security)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "supply-chain-frontend:latest"
           format: "table"
