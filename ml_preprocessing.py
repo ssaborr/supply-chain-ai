@@ -76,23 +76,53 @@ def clean_and_prepare_ml_datasets(file_path):
     cleaned_df['order_date_parsed'] = pd.to_datetime(cleaned_df['order date (DateOrders)'])
     cleaned_df = cleaned_df.sort_values('order_date_parsed').reset_index(drop=True)
 
+    # DataCo is line-level, but the dashboard scores an order as one row.  Build
+    # order-level aggregates so training and serving use the same feature
+    # contract: total units, total sales, order margin, and average discount.
+    order_df = cleaned_df.groupby('Order Id', sort=False).agg(
+        order_quantity=('Order Item Quantity', 'sum'),
+        order_sales=('Sales', 'sum'),
+        order_profit=('Order Profit Per Order', 'sum'),
+        discount_ratio=('Order Item Discount Rate', 'mean'),
+        scheduled_shipment=('Days for shipment (scheduled)', 'first'),
+        real_shipment=('Days for shipping (real)', 'first'),
+        order_status=('Order Status', 'first'),
+        order_date_parsed=('order_date_parsed', 'min'),
+    ).reset_index()
+
+    order_df['Order Item Quantity'] = order_df['order_quantity'].astype(float)
+    order_df['Sales'] = order_df['order_sales'].astype(float)
+    order_df['profit_margin'] = (
+        order_df['order_profit'] / order_df['Sales'].replace(0, np.nan)
+    ).fillna(0)
+    order_df['scheduled_shipment'] = order_df['scheduled_shipment'].astype(float)
+    order_df['delay_delta'] = order_df['real_shipment'] - order_df['scheduled_shipment']
+    order_df['is_fraud'] = (order_df['order_status'] == 'SUSPECTED_FRAUD').astype(int)
+    order_df['is_delay_anomaly'] = (order_df['delay_delta'] > DELAY_THRESHOLD_DAYS).astype(int)
+    order_df = order_df.sort_values('order_date_parsed').reset_index(drop=True)
+
+    print(
+        f"-> Aggregated {len(cleaned_df):,} line rows into {len(order_df):,} orders "
+        f"({order_df['is_fraud'].sum():,} fraud / {order_df['is_delay_anomaly'].sum():,} late)."
+    )
+
     # --- Dataset 1: Anomaly Detection features ---
     print("Preparing anomaly detection datasets...")
-    X_anomaly = cleaned_df[ANOMALY_COLS].fillna(0).copy()
+    X_anomaly = order_df[ANOMALY_COLS].fillna(0).copy()
 
     anomaly_raw_export = X_anomaly.copy()
     # Keep outcome columns for evaluation and for the delay model.  They are
     # explicitly excluded by the training scripts' feature lists.
-    anomaly_raw_export['scheduled_shipment'] = cleaned_df['scheduled_shipment'].values
-    anomaly_raw_export['delay_delta'] = cleaned_df['delay_delta'].values
-    anomaly_raw_export['is_fraud'] = cleaned_df['is_fraud'].values
-    anomaly_raw_export['is_delay_anomaly'] = cleaned_df['is_delay_anomaly'].values
+    anomaly_raw_export['scheduled_shipment'] = order_df['scheduled_shipment'].values
+    anomaly_raw_export['delay_delta'] = order_df['delay_delta'].values
+    anomaly_raw_export['is_fraud'] = order_df['is_fraud'].values
+    anomaly_raw_export['is_delay_anomaly'] = order_df['is_delay_anomaly'].values
     anomaly_raw_export.to_csv(os.path.join(output_dir, "anomaly_features_raw.csv"), index=False)
 
     # Scaled export for visualization/reference.  Fit on the earliest 80% only.
-    scaler_anomaly, scaled_values = _fit_scaler_on_train(cleaned_df, ANOMALY_COLS)
+    scaler_anomaly, scaled_values = _fit_scaler_on_train(order_df, ANOMALY_COLS)
     anomaly_scaled_export = pd.DataFrame(scaled_values, columns=ANOMALY_COLS)
-    anomaly_scaled_export['is_fraud'] = cleaned_df['is_fraud'].values
+    anomaly_scaled_export['is_fraud'] = order_df['is_fraud'].values
     anomaly_scaled_export.to_csv(os.path.join(output_dir, "anomaly_features_scaled.csv"), index=False)
 
     # --- Dataset 2: Customer RFM Segmentation ---
@@ -157,9 +187,9 @@ def clean_and_prepare_ml_datasets(file_path):
     # --- Dataset 5: Delay-risk features ---
     # Only scheduling-time inputs.  ``delay_delta`` is the label, not a feature.
     print("Preparing delay-risk dataset...")
-    delay_df = cleaned_df[DELAY_COLS + ['is_delay_anomaly']].copy()
-    delay_df['order_month'] = cleaned_df['order_date_parsed'].dt.month.values
-    delay_df['order_weekday'] = cleaned_df['order_date_parsed'].dt.weekday.values
+    delay_df = order_df[DELAY_COLS + ['is_delay_anomaly']].copy()
+    delay_df['order_month'] = order_df['order_date_parsed'].dt.month.values
+    delay_df['order_weekday'] = order_df['order_date_parsed'].dt.weekday.values
     delay_df.to_csv(os.path.join(output_dir, "delay_features.csv"), index=False)
 
     print("\n=== ML PREPROCESSING PIPELINE COMPLETED ===")
