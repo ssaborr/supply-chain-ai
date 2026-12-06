@@ -764,11 +764,11 @@ Figure~\ref{fig:eda_rfm_scatter} visualizes the multi-dimensional customer featu
 \subsection{Feature Engineering and Scaled Export Collections}
 The preprocessing script generated five specialized feature matrices saved into the \texttt{processed\_data/} directory for downstream model training. All supervised artefacts follow one rule: \emph{outcome columns are never model inputs.}
 \begin{itemize}
-    \item \textbf{anomaly\_features\_raw.csv / anomaly\_features\_scaled.csv:} Four ingestion-time attributes (\textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) used by the LightGBM and KNN classifiers. The file also exports \texttt{delay\_delta}, \texttt{is\_fraud}, and \texttt{is\_delay\_anomaly} as \emph{labels/outcomes only}; they are not part of the feature vector. The standardized export is fit on the earliest 80\% of orders and then applied to all rows, so test-period means and variances never enter the scaler.
+    \item \textbf{anomaly\_features\_raw.csv / anomaly\_features\_scaled.csv:} Four ingestion-time attributes (\textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) used by the LightGBM and KNN classifiers. The file also exports \texttt{delay\_delta}, \texttt{is\_fraud}, and \texttt{is\_delay\_anomaly} as \emph{labels/outcomes only}; they are not part of the feature vector. The standardized export fits the scaler on the earliest 80\% of orders and applies it unchanged to the remaining rows, keeping preprocessing strictly training-only.
     \item \textbf{rfm\_features\_scaled.csv:} Aggregated customer-level Recency (days since last order), Frequency (total unique orders), and Monetary (total gross spend) features scaled for K-Means customer segmentation.
     \item \textbf{product\_daily\_demand.csv \& global\_daily\_demand.csv:} Daily time-series aggregated order quantities ($y$) and sales volumes (\texttt{sales\_volume}) for ARIMA and Meta Prophet 90-day seasonal demand forecasting.
     \item \textbf{product\_ml\_features.csv:} Product-level mean demand ($\mu_D$), standard deviation ($\sigma_D$), coefficient of variation ($\text{CV} = \sigma_D / \mu_D$), and average supplier lead times for stockout risk scoring.
-    \item \textbf{delay\_features.csv:} Scheduling-time inputs (\textbf{scheduled\_shipment}, quantity, sales, margin, discount ratio, order month, order weekday) plus the observed \texttt{is\_delay\_anomaly} label. The previous target-derived columns (\textit{Actual Internal Delay}, \textit{Actual Transport Delay}, and \textit{Actual Scheduled Shipment} taken from real shipping days) were removed because they encoded the answer directly.
+    \item \textbf{delay\_features.csv:} Scheduling-time inputs (\textbf{scheduled\_shipment}, quantity, sales, margin, discount ratio, order month, order weekday) plus the observed \texttt{is\_delay\_anomaly} label. Post-delivery fields (\textit{Actual Internal Delay}, \textit{Actual Transport Delay}, and \textit{Actual Scheduled Shipment}) are retained only as outcomes for evaluation, never as predictors.
 \end{itemize}
 
 \section{Development Environment and Technologies}
@@ -792,7 +792,7 @@ User authentication relies on industry-standard security protocols exposed at \t
 \end{itemize}
 
 \subsection{InsightFace Biometric Face ID 2FA Pipeline}
-For high-security administrator access, the platform incorporates a 2FA biometric login mechanism exposed at \texttt{POST /api/auth/login-face}:
+For high-security administrator access, the platform incorporates a 2FA biometric login mechanism exposed at \texttt{POST /api/auth/login-face}. \textbf{InsightFace} is the face-analysis framework used by the platform; its recognition model is trained with the \textbf{ArcFace} additive angular margin loss. The resulting 512-dimensional vectors are therefore sometimes called ArcFace embeddings in the literature, but this report uses ``InsightFace embeddings'' for consistency.
 \begin{itemize}
     \item \textbf{Base64 Frame Capture \& OpenCV Decoding:} The Angular frontend accesses the client webcam, capturing a base64 encoded PNG frame transmitted to FastAPI. The backend decodes the frame via \texttt{cv2.imdecode}.
     \item \textbf{Face Detection & Quality Filtering:} The \texttt{InsightFace} CNN model detects faces within the image buffer. Detection score filtering enforces $S_{\text{det}} \ge 0.65$ to reject blurry or obstructed facial images.
@@ -1105,8 +1105,8 @@ Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \
     \label{fig:devsecops_success}
 \end{figure}
 
-\subsection{Gate 1: Pre-Commit Shift-Left Secret Detection (Gitleaks)}
-Credential exposure (API keys, JWT secrets, database connection strings, private certificates) represents one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} against incoming Git commits.
+\subsection{Gate 1: Shift-Left CI Secret Detection (Gitleaks)}
+Credential exposure (API keys, JWT secrets, database connection strings, private certificates) represents one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} in GitHub Actions against pushed commits and pull-request deltas.
 
 \subsubsection{Detection Mechanism and Shannon Entropy Thresholding}
 Gitleaks combines two complementary detection mechanisms:
@@ -1290,13 +1290,15 @@ USER appuser
 Once built, container images are scanned by Trivy for OS-level vulnerabilities (Debian/Alpine dpkg/apk databases) and embedded application packages. Operating in blocking mode (\texttt{exit-code: "1"}), Trivy terminates the build if any \texttt{CRITICAL} or \texttt{HIGH} severity vulnerabilities are discovered:
 \begin{verbatim}
 - name: Scan Backend Image with Trivy (Container Security)
-  uses: aquasecurity/trivy-action@master
+  uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
   with:
     image-ref: "supply-chain-backend:latest"
     format: "table"
     exit-code: "1"
     severity: "CRITICAL,HIGH"
 \end{verbatim}
+
+The Trivy action is pinned to the reviewed \texttt{v0.36.0} commit SHA rather than a mutable branch, which removes the risk of an unreviewed upstream action change entering the pipeline. The same immutable-pinning principle should be applied to the remaining third-party actions.
 
 Figure~\ref{fig:gate4_summary} presents the Gate 4 job summary, confirming that both hardened images were built and scanned and that the backend executes as non-root UID 10001.
 
@@ -1588,7 +1590,7 @@ The platform addresses long-standing challenges in enterprise logistics by trans
     \item \textbf{Biometric Security Architecture:} Deploying an \textbf{InsightFace} 2FA facial recognition pipeline with 512D embedding cosine similarity matching ($\ge 0.65$) alongside JWT role-based access control.
     \item \textbf{Conversational AI Assistant with Automated Emailing:} Embedding a local \textbf{Ollama LLM (Qwen2.5)} driving a ReAct agent loop with role-scoped query guardrails, enabling natural language MongoDB queries and single-click automated SMTP email alerts to vendors.
     \item \textbf{Modern Decoupled Full-Stack Architecture:} Combining an asynchronous \textbf{FastAPI} Python backend, a document-oriented \textbf{MongoDB} database, and an interactive \textbf{Angular 17+} web dashboard equipped with Chart.js graphics and FullCalendar demand scheduling views.
-    \item \textbf{End-to-End DevSecOps and MLSecOps Pipeline:} Implementing an automated 4-gate CI/CD security pipeline on GitHub Actions incorporating pre-commit secret detection (Gitleaks with Shannon entropy), SAST/SCA code analysis (Bandit with SARIF export, pip-audit, npm audit), Pytest MLSecOps guardrails (OWASP LLM01 prompt injection and LLM06 RBAC isolation), and non-root CIS-hardened Docker containerization verified via Aquasecurity Trivy vulnerability auditing.
+    \item \textbf{End-to-End DevSecOps and MLSecOps Pipeline:} Implementing an automated 4-gate CI/CD security pipeline on GitHub Actions incorporating shift-left CI secret detection (Gitleaks with Shannon entropy), SAST/SCA code analysis (Bandit with SARIF export, pip-audit, npm audit), Pytest MLSecOps guardrails (OWASP LLM01 prompt injection and LLM06 RBAC isolation), and non-root CIS-hardened Docker containerization verified via Aquasecurity Trivy vulnerability auditing.
 \end{itemize}
 
 \section*{Perspectives and Future Work}
