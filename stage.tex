@@ -683,7 +683,7 @@ As specified in MOD360, the platform implements five concrete technical algorith
 \section{Dataset, Exploratory Data Analysis and Preprocessing}
 
 \subsection{Raw Dataset Overview (DataCo Supply Chain Dataset)}
-The empirical foundation of the Smart Supply Chain AI Dashboard is the \textbf{DataCo Supply Chain Dataset}, a real-world enterprise transactional logistics dataset comprising \textbf{180,519 order records} across 53 multi-domain attributes. Encoded in \texttt{latin-1} format, the dataset encapsulates global commercial activities: order date timestamps, customer geographic attributes, sales revenues, discount ratios, product inventory details, scheduled vs. actual shipment lead times, and transaction risk labels (\textit{SUSPECTED\_FRAUD}, \textit{COMPLETE}, \textit{PENDING}, \textit{PROCESSING}).
+The empirical foundation of the Smart Supply Chain AI Dashboard is the \textbf{DataCo Supply Chain Dataset}, a real-world enterprise transactional logistics dataset comprising \textbf{180,519 line-level order records} across 53 multi-domain attributes. Encoded in \texttt{latin-1} format, the dataset encapsulates global commercial activities: order date timestamps, customer geographic attributes, sales revenues, discount ratios, product inventory details, scheduled vs. actual shipment lead times, and transaction risk labels (\textit{SUSPECTED\_FRAUD}, \textit{COMPLETE}, \textit{PENDING}, \textit{PROCESSING}).
 
 \subsection{Data Cleaning, Imputation and Outlier Filtering}
 To prepare raw data for machine learning model training, an automated data cleaning script (\texttt{ml\_preprocessing.py}) was executed:
@@ -705,7 +705,7 @@ Exploratory Data Analysis was conducted using Python (\texttt{pandas}, \texttt{m
     \label{fig:eda_status}
 \end{figure}
 
-As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar chart illustrates that the vast majority of sales order transactions in the DataCo dataset fall into nominal processing categories, including \textit{COMPLETE}, \textit{PENDING}, and \textit{PROCESSING}. However, exactly 2.3\% of total transactions (amounting to 4,183 historical order records) are explicitly tagged with the \textit{SUSPECTED\_FRAUD} label. These flagged records represent anomalous order activities such as unauthorized discount overrides, billing discrepancies, or manipulated transactional quantities. This empirical ratio establishes the baseline ground-truth class imbalance required to train the LightGBM supervised ingestion anomaly classifier.
+As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar chart illustrates that the vast majority of sales order transactions in the DataCo dataset fall into nominal processing categories, including \textit{COMPLETE}, \textit{PENDING}, and \textit{PROCESSING}. However, exactly 2.25\% of total line records (amounting to 4,062 historical order-line records across 1,488 unique orders) are explicitly tagged with the \textit{SUSPECTED\_FRAUD} label. These flagged records represent anomalous order activities such as unauthorized discount overrides, billing discrepancies, or manipulated transactional quantities. This empirical ratio establishes the baseline ground-truth class imbalance required to train the LightGBM supervised ingestion anomaly classifier.
 
 \begin{figure}[H]
     \centering
@@ -764,7 +764,7 @@ Figure~\ref{fig:eda_rfm_scatter} visualizes the multi-dimensional customer featu
 \subsection{Feature Engineering and Scaled Export Collections}
 The preprocessing script generated five specialized feature matrices saved into the \texttt{processed\_data/} directory for downstream model training. All supervised artefacts follow one rule: \emph{outcome columns are never model inputs.}
 \begin{itemize}
-    \item \textbf{anomaly\_features\_raw.csv / anomaly\_features\_scaled.csv:} Four ingestion-time attributes (\textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) used by the LightGBM and KNN classifiers. The file also exports \texttt{delay\_delta}, \texttt{is\_fraud}, and \texttt{is\_delay\_anomaly} as \emph{labels/outcomes only}; they are not part of the feature vector. The standardized export fits the scaler on the earliest 80\% of orders and applies it unchanged to the remaining rows, keeping preprocessing strictly training-only.
+    \item \textbf{anomaly\_features\_raw.csv / anomaly\_features\_scaled.csv:} Four ingestion-time attributes (\textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, \textbf{discount\_ratio}) used by the LightGBM and KNN classifiers. DataCo line rows are first grouped by \texttt{Order Id} so the exported features represent order-level totals, matching the representation used for live MongoDB orders at inference. The file also exports \texttt{delay\_delta}, \texttt{is\_fraud}, and \texttt{is\_delay\_anomaly} as \emph{labels/outcomes only}; they are not part of the feature vector. The standardized export fits the scaler on the earliest 80\% of orders and applies it unchanged to the remaining rows, keeping preprocessing strictly training-only.
     \item \textbf{rfm\_features\_scaled.csv:} Aggregated customer-level Recency (days since last order), Frequency (total unique orders), and Monetary (total gross spend) features scaled for K-Means customer segmentation.
     \item \textbf{product\_daily\_demand.csv \& global\_daily\_demand.csv:} Daily time-series aggregated order quantities ($y$) and sales volumes (\texttt{sales\_volume}) for ARIMA and Meta Prophet 90-day seasonal demand forecasting.
     \item \textbf{product\_ml\_features.csv:} Product-level mean demand ($\mu_D$), standard deviation ($\sigma_D$), coefficient of variation ($\text{CV} = \sigma_D / \mu_D$), and average supplier lead times for stockout risk scoring.
@@ -1347,8 +1347,9 @@ To evaluate the analytical core quantitatively, benchmark tests were conducted a
 \subsubsection{Evaluation and Feature-Contract Protocol}
 The supervised pipelines follow a single out-of-sample evaluation protocol so that the reported metrics reflect deployment behavior rather than training-set fit:
 \begin{itemize}
-    \item \textbf{Stratified holdout partition:} the DataCo records are divided into stratified training (80\%) and holdout (20\%) partitions. The holdout partition is used once for final reporting and is never used for hyperparameter selection.
+    \item \textbf{Stratified holdout partition:} the aggregated DataCo order records are divided into stratified training (80\%) and holdout (20\%) partitions. The holdout partition is used once for final reporting and is never used for hyperparameter selection.
     \item \textbf{Training-only preprocessing:} the \texttt{StandardScaler} is fit on the training partition only and then applied unchanged to the holdout partition and to live inference requests.
+    \item \textbf{Order-level feature contract:} DataCo line rows are aggregated by \texttt{Order Id} into total units, total sales, order profit margin, and average discount. This produces the same order-level representation that the live MongoDB documents expose at inference time, avoiding a training-serving skew between line-level training rows and order-level serving rows.
     \item \textbf{Pre-decision feature contract:} only fields available at order creation or shipment scheduling are admitted to the feature vector. Post-outcome variables such as \texttt{delay\_delta} and \texttt{Order Status} are retained strictly as labels or operational badges, never as model inputs.
     \item \textbf{Class-imbalance governance:} the LightGBM classifier uses \texttt{class\_weight='balanced'} and stratified 5-fold cross-validation; no duplicated or synthetic rows cross the training/holdout boundary.
     \item \textbf{Threshold calibration:} the LightGBM deployment threshold is selected from out-of-fold training probabilities so that the predicted anomaly rate matches the observed training prevalence. The holdout partition remains untouched during this calibration.
@@ -1357,7 +1358,7 @@ The supervised pipelines follow a single out-of-sample evaluation protocol so th
 This protocol keeps the feature contract aligned with the information available at decision time and provides a conservative estimate of operational performance.
 
 \subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
-The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained on 180,519 DataCo order records to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
+The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained on 65,752 order-level records aggregated from the 180,519 DataCo line rows to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
 
 Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and out-of-sample metrics.
 
@@ -1369,21 +1370,21 @@ Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration 
 \toprule
 \textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
 \midrule
-\textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.01}, \texttt{max\_depth: 7}, \texttt{n\_estimators: 50}, \texttt{num\_leaves: 31} \\
-\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.0439 (4.39\%)} \\
-\textbf{Deployment Probability Threshold (prevalence-matched)} & \textbf{0.5202} \\
-\textbf{Holdout Classification Accuracy} & \textbf{96.35\%} \\
-\textbf{Holdout ROC-AUC} & \textbf{0.5826} \\
+\textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.01}, \texttt{max\_depth: 3}, \texttt{n\_estimators: 200}, \texttt{num\_leaves: 15} \\
+\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.0451 (4.51\%)} \\
+\textbf{Deployment Probability Threshold (prevalence-matched)} & \textbf{0.5525} \\
+\textbf{Holdout Classification Accuracy} & \textbf{96.72\%} \\
+\textbf{Holdout ROC-AUC} & \textbf{0.5128} \\
 \textbf{Class 0 (Nominal) Precision / Recall} & \textbf{0.98 / 0.99} (F1-Score: 0.98) \\
-\textbf{Class 1 (Anomaly) Precision / Recall} & \textbf{0.02 / 0.02} (F1-Score: 0.02) \\
+\textbf{Class 1 (Anomaly) Precision / Recall} & \textbf{0.03 / 0.01} (F1-Score: 0.02) \\
 \textbf{Macro Average F1-Score} & \textbf{0.50} \\
 \textbf{Weighted Average F1-Score} & \textbf{0.96} \\
-\textbf{Majority-Class Baseline Accuracy} & \textbf{97.75\%} \\
+\textbf{Majority-Class Baseline Accuracy} & \textbf{97.73\%} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-order holdout set.
+Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 13,151-order holdout set.
 
 \begin{table}[H]
 \centering
@@ -1394,13 +1395,13 @@ Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-orde
 & & \multicolumn{2}{c}{\textbf{Predicted Class}} \\
 & & \textbf{Nominal (0)} & \textbf{Anomaly (1)} \\
 \midrule
-\multirow{2}{*}{\textbf{Actual Class}} & \textbf{Nominal (0)} & 34,773 (True Negative) & 519 (False Positive) \\
-& \textbf{Anomaly (1)} & 799 (False Negative) & 13 (True Positive) \\
+\multirow{2}{*}{\textbf{Actual Class}} & \textbf{Nominal (0)} & 12,715 (True Negative) & 138 (False Positive) \\
+& \textbf{Anomaly (1)} & 294 (False Negative) & 4 (True Positive) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Under the out-of-sample protocol, the classifier reaches 96.35\% accuracy and a ROC-AUC of 0.5826. Because anomalies represent only 2.25\% of the holdout set, accuracy is dominated by the majority class: the 97.75\% majority-class baseline is higher than the model's accuracy, and the anomaly-class F1-score is 0.02 at the deployed prevalence-matched threshold. The default 0.5 cut-off would instead flag about 65\% of all orders (23,045 false positives), which is not operationally acceptable. These results show that the four available pre-order attributes carry limited fraud signal; the model is therefore deployed as a conservative screening aid rather than an autonomous fraud decision system. Enriching the feature contract with legitimate order-time signals (customer segment, market/region, shipping mode, category, and discount policy) or redefining the target as a policy violation rather than the noisy \texttt{SUSPECTED\_FRAUD} status is the recommended next step.
+Under the out-of-sample protocol, the classifier reaches 96.72\% accuracy and a ROC-AUC of 0.5128. Because anomalies represent only 2.27\% of the holdout set, accuracy is dominated by the majority class: the 97.73\% majority-class baseline is higher than the model's accuracy, and the anomaly-class F1-score is 0.02 at the deployed prevalence-matched threshold. The default 0.5 cut-off would instead flag about 45.4\% of all orders (5,840 false positives), which is not operationally acceptable. These results show that the four available pre-order attributes carry limited fraud signal; the model is therefore deployed as a conservative screening aid rather than an autonomous fraud decision system. Enriching the feature contract with legitimate order-time signals (customer segment, market/region, shipping mode, category, and discount policy) or redefining the target as a policy violation rather than the noisy \texttt{SUSPECTED\_FRAUD} status is the recommended next step.
 
 \subsubsection{2. K-Nearest Neighbors (KNN) Logistics Delay-Risk Classifier}
 The supervised \textbf{K-Nearest Neighbors (KNN)} classifier (\texttt{knn\_anomaly\_model.pkl}) was trained to estimate late-delivery risk from pre-shipment features: \textbf{scheduled\_shipment}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The label is the observed \texttt{is\_delay\_anomaly} ($\Delta_{\text{delay}} > 3$ days), so the delivery outcome is never an input.
@@ -1416,11 +1417,11 @@ Table~\ref{tab:knn_metrics} presents the grid search optimization results and ou
 \textbf{Evaluation Metric / Parameter} & \textbf{Quantitative Model Output} \\
 \midrule
 \textbf{Best Hyperparameter Configuration} & \texttt{metric: manhattan}, \texttt{n\_neighbors: 3}, \texttt{weights: distance} \\
-\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.1525 (15.25\%)} \\
-\textbf{Holdout Classification Accuracy} & \textbf{94.70\%} \\
-\textbf{Holdout ROC-AUC} & \textbf{0.6741} \\
+\textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.1551 (15.51\%)} \\
+\textbf{Holdout Classification Accuracy} & \textbf{94.48\%} \\
+\textbf{Holdout ROC-AUC} & \textbf{0.7087} \\
 \textbf{Class 0 (On-Time) Precision / Recall} & \textbf{0.97 / 0.98} (F1-Score: 0.97) \\
-\textbf{Class 1 (Late) Precision / Recall} & \textbf{0.21 / 0.13} (F1-Score: 0.16) \\
+\textbf{Class 1 (Late) Precision / Recall} & \textbf{0.21 / 0.15} (F1-Score: 0.18) \\
 \textbf{Macro Average F1-Score} & \textbf{0.57} \\
 \textbf{Weighted Average F1-Score} & \textbf{0.94} \\
 \bottomrule
@@ -1436,13 +1437,13 @@ Table~\ref{tab:knn_metrics} presents the grid search optimization results and ou
 & & \multicolumn{2}{c}{\textbf{Predicted Class}} \\
 & & \textbf{On-Time (0)} & \textbf{Late (1)} \\
 \midrule
-\multirow{2}{*}{\textbf{Actual Class}} & \textbf{On-Time (0)} & 34,008 (True Negative) & 699 (False Positive) \\
-& \textbf{Late (1)} & 1,215 (False Negative) & 182 (True Positive) \\
+\multirow{2}{*}{\textbf{Actual Class}} & \textbf{On-Time (0)} & 12,347 (True Negative) & 291 (False Positive) \\
+& \textbf{Late (1)} & 435 (False Negative) & 78 (True Positive) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Accuracy is misleading for this imbalanced target: 94.70\% accuracy coincides with a late-delivery F1-score of only 0.16 because 96.1\% of orders are on time. The ROC-AUC of 0.6741 shows that the classifier carries useful ranking signal, but the default 0.5 decision threshold favours the majority class. The model is therefore used as a pre-shipment risk flag rather than a hard delivery classification; the observed delay is displayed separately after delivery so that prediction and outcome remain distinct.
+Accuracy is misleading for this imbalanced target: 94.48\% accuracy coincides with a late-delivery F1-score of only 0.18 because 96.1\% of orders are on time. The ROC-AUC of 0.7087 shows that the classifier carries useful ranking signal, but the default 0.5 decision threshold favours the majority class. The model is therefore used as a pre-shipment risk flag rather than a hard delivery classification; the observed delay remains a separate post-delivery operational flag, keeping prediction and outcome distinct.
 
 \subsubsection{3. ARIMA Seasonal Time-Series Demand Forecasting}
 The seasonal \textbf{ARIMA(1,1,1)x(1,0,1,7)} demand forecasting model was validated by holding out the final 30 days of historical daily order volumes as a test set.
@@ -1586,7 +1587,7 @@ This End-of-Year Internship Project (PFA), conducted at \textbf{AddSer Conseil} 
 
 The platform addresses long-standing challenges in enterprise logistics by transforming fragmented operational data into proactive, automated intelligence:
 \begin{itemize}
-    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), a \textbf{LightGBM} ingestion anomaly classifier (96.35\% accuracy, ROC-AUC $0.5826$, anomaly F1 $0.02$ at the calibrated threshold), a \textbf{KNN} late-delivery risk classifier (94.70\% accuracy, ROC-AUC $0.6741$, late-class F1 $0.16$), and \textbf{K-Means} product/customer clustering. The supervised models are deployed as decision-support screeners with explicit feature contracts and operating thresholds; richer order-time signals are identified as the main path to stronger fraud discrimination.
+    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), a \textbf{LightGBM} ingestion anomaly classifier (96.72\% accuracy, ROC-AUC $0.5128$, anomaly F1 $0.02$ at the calibrated threshold), a \textbf{KNN} late-delivery risk classifier (94.48\% accuracy, ROC-AUC $0.7087$, late-class F1 $0.18$), and \textbf{K-Means} product/customer clustering. The supervised models are deployed as decision-support screeners with explicit feature contracts and operating thresholds; richer order-time signals are identified as the main path to stronger fraud discrimination.
     \item \textbf{Biometric Security Architecture:} Deploying an \textbf{InsightFace} 2FA facial recognition pipeline with 512D embedding cosine similarity matching ($\ge 0.65$) alongside JWT role-based access control.
     \item \textbf{Conversational AI Assistant with Automated Emailing:} Embedding a local \textbf{Ollama LLM (Qwen2.5)} driving a ReAct agent loop with role-scoped query guardrails, enabling natural language MongoDB queries and single-click automated SMTP email alerts to vendors.
     \item \textbf{Modern Decoupled Full-Stack Architecture:} Combining an asynchronous \textbf{FastAPI} Python backend, a document-oriented \textbf{MongoDB} database, and an interactive \textbf{Angular 17+} web dashboard equipped with Chart.js graphics and FullCalendar demand scheduling views.
