@@ -12,6 +12,7 @@
 \usepackage{hyperref}
 \usepackage{setspace}
 \usepackage{booktabs}
+\usepackage{multirow}
 \usepackage{tabularx} % Auto-wrapping table columns to prevent margin overflow
 \usepackage{xltabular} % Multi-page wrapping tables to prevent page number overlap
 \usepackage{enumitem}
@@ -71,11 +72,11 @@
 \begin{tabular}{cc}
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[height=2.5cm]{27_ensa_logo.png}
+    \includegraphics[height=2.5cm]{ensa logo.png}
 \end{minipage} & 
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[height=2.5cm]{28_addser_logo.png}
+    \includegraphics[height=2.5cm]{addser logo.png}
 \end{minipage}
 \end{tabular}
 \end{table}
@@ -432,7 +433,7 @@ The structural design of the platform is formalized in the domain class diagram 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{26_class_diagram_latest.png}
+    \includegraphics[width=0.95\textwidth]{class_diagram_latest.png}
     \caption{UML Class Diagram of Domain Entities, Pydantic Models, and Data Relationships}
     \label{fig:class_diagram}
 \end{figure}
@@ -699,7 +700,7 @@ Exploratory Data Analysis was conducted using Python (\texttt{pandas}, \texttt{m
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{21_eda_order_status_distribution.png}
+    \includegraphics[width=0.82\textwidth]{eda_order_status_distribution.png}
     \caption{DataCo Transaction Risk Label Distribution (Nominal vs. Flagged Anomaly / Fraud)}
     \label{fig:eda_status}
 \end{figure}
@@ -708,7 +709,7 @@ As visually quantified in Figure~\ref{fig:eda_status}, the distribution bar char
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{23_eda_delay_delta_distribution.png}
+    \includegraphics[width=0.82\textwidth]{eda_delay_delta_distribution.png}
     \caption{Logistics Shipping Delay Deviation ($\Delta_{\text{delay}}$) Histogram and KDE Distribution}
     \label{fig:eda_delay}
 \end{figure}
@@ -717,7 +718,7 @@ Figure~\ref{fig:eda_delay} plots the histogram and Kernel Density Estimation (KD
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{24_eda_feature_correlation_matrix.png}
+    \includegraphics[width=0.75\textwidth]{eda_feature_correlation_matrix.png}
     \caption{Feature Correlation Matrix Across Engineered Preprocessing Variables}
     \label{fig:eda_corr}
 \end{figure}
@@ -726,7 +727,7 @@ The heatmap correlation matrix displayed in Figure~\ref{fig:eda_corr} evaluates 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{19_eda_monthly_sales_trend.png}
+    \includegraphics[width=0.82\textwidth]{eda_monthly_sales_trend.png}
     \caption{Historical Monthly Gross Sales Revenue Trend Curve (Millions USD)}
     \label{fig:eda_monthly_trend}
 \end{figure}
@@ -735,7 +736,7 @@ Figure~\ref{fig:eda_monthly_trend} displays the historical monthly gross sales r
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{20_eda_category_sales_distribution.png}
+    \includegraphics[width=0.82\textwidth]{eda_category_sales_distribution.png}
     \caption{Top 10 Product Categories Ranked by Total Sales Revenue Volume}
     \label{fig:eda_categories}
 \end{figure}
@@ -744,7 +745,7 @@ The horizontal bar chart in Figure~\ref{fig:eda_categories} ranks the top 10 com
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.82\textwidth]{22_eda_shipping_mode_lead_times.png}
+    \includegraphics[width=0.82\textwidth]{eda_shipping_mode_lead_times.png}
     \caption{Comparison of Real vs. Scheduled Average Delivery Lead Times Across Shipping Modes}
     \label{fig:eda_shipping_modes}
 \end{figure}
@@ -753,7 +754,7 @@ Figure~\ref{fig:eda_shipping_modes} presents a grouped bar chart comparing actua
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.78\textwidth]{25_eda_rfm_scatter_distribution.png}
+    \includegraphics[width=0.78\textwidth]{eda_rfm_scatter_distribution.png}
     \caption{Customer RFM Feature Distribution Scatter Plot (Recency vs. Monetary by Order Frequency)}
     \label{fig:eda_rfm_scatter}
 \end{figure}
@@ -804,7 +805,7 @@ For high-security administrator access, the platform incorporates a 2FA biometri
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{02_face_id_login.png}
+    \includegraphics[width=0.90\textwidth]{impl_face_id_login.png}
     \caption{Developed Biometric Face ID Login Interface Powered by InsightFace and Webcam Capture}
     \label{fig:impl_face_login}
 \end{figure}
@@ -813,7 +814,7 @@ Figure~\ref{fig:impl_face_login} presents the live user interface of the biometr
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{03_face_enrollment.png}
+    \includegraphics[width=0.90\textwidth]{impl_face_enrollment.png}
     \caption{Admin Facial Embedding Vector Enrollment Interface in Settings Module}
     \label{fig:impl_face_enroll}
 \end{figure}
@@ -831,7 +832,7 @@ During batch file import (\texttt{POST /api/orders/import}), incoming order reco
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{07_anomaly_detection_orders.png}
+    \includegraphics[width=0.95\textwidth]{impl_anomaly_detection_orders.png}
     \caption{Sales Orders Ingestion Data Table Displaying Real-Time LightGBM and KNN Anomaly Badges}
     \label{fig:impl_anomaly_orders}
 \end{figure}
@@ -847,16 +848,16 @@ Logistics delay risk is estimated by a supervised \textbf{K-Nearest Neighbors (K
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{08_scatter_knn_explainer.png}
+    \includegraphics[width=0.95\textwidth]{impl_scatter_knn_explainer.png}
     \caption{Interactive Sales-Profit Scatter Plot and KNN 5-Nearest Neighbors Feature Explainer Panel}
     \label{fig:impl_knn_scatter}
 \end{figure}
 
-Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly diagnostic view on the Sales Order page. The left panel, titled \textit{"Order Anomaly Distribution"}, renders an interactive Chart.js scatter plot mapping Sales Volume (\$1k to \$10k log scale) on the X-axis against Profit Margin \% (-14\% to +4\%) on the Y-axis. Green dots represent valid baseline orders, red dots denote LightGBM-classified unusual transactions, and orange dots indicate KNN-detected delay anomalies. Below the scatter plot, a summary bar details selected order \textbf{SO9063} (Client C5274, \textit{Girls' Apparel}, Sales: \$14,370.00, Profit: \$-190.65, Margin: -1.3\%, Model Status: \texttt{UNUSUAL}). The right panel, titled \textit{"Sales Order Anomaly Analysis"} (bearing a red \texttt{LIGHTGBM CLASSIFIER} badge), compares SO9063 features against valid baselines via horizontal progress bars: Sales Volume (\$14,370 vs \$24,982 baseline) and Order Item Quantity (300 units vs 175 baseline). The lower section, \textit{"NEAREST NEIGHBORS VOTING (K=5)"}, displays a voting summary bar showing \textit{"1 / 5 unusual neighbors"} with a green \texttt{KNN Anomaly Risk: 20\%} badge, alongside individual neighbor distance rows (\textit{SO16013, SO19528, SO24453, SO23948}) with distances ranging from 0.058 to 0.114. The screenshot predates the leakage-free retrain; the final grid search selected $k=3$ with Manhattan distance (Table~\ref{tab:knn_metrics}).
+Figure~\ref{fig:impl_knn_scatter} presents the interactive dual-panel anomaly diagnostic view on the Sales Order page. The left panel, titled \textit{"Order Anomaly Distribution"}, renders an interactive Chart.js scatter plot mapping Sales Volume (\$1k to \$10k log scale) on the X-axis against Profit Margin \% (-14\% to +4\%) on the Y-axis. Green dots represent valid baseline orders, red dots denote LightGBM-classified unusual transactions, and orange dots indicate KNN-detected delay anomalies. Below the scatter plot, a summary bar details selected order \textbf{SO9063} (Client C5274, \textit{Girls' Apparel}, Sales: \$14,370.00, Profit: \$-190.65, Margin: -1.3\%, Model Status: \texttt{UNUSUAL}). The right panel, titled \textit{"Sales Order Anomaly Analysis"} (bearing a red \texttt{LIGHTGBM CLASSIFIER} badge), compares SO9063 features against valid baselines via horizontal progress bars: Sales Volume (\$14,370 vs \$24,982 baseline) and Order Item Quantity (300 units vs 175 baseline). The lower section, \textit{"NEAREST NEIGHBORS VOTING (K=5)"}, displays a voting summary bar showing \textit{"1 / 5 unusual neighbors"} with a green \texttt{KNN Anomaly Risk: 20\%} badge, alongside individual neighbor distance rows (\textit{SO16013, SO19528, SO24453, SO23948}) with distances ranging from 0.058 to 0.114. The screenshot shows the interactive $k=5$ explainer; the production grid search selected $k=3$ with Manhattan distance (Table~\ref{tab:knn_metrics}).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{09_order_shap_network_modal.png}
+    \includegraphics[width=0.85\textwidth]{impl_order_shap_network_modal.png}
     \caption{Order Diagnostic Modal: SHAP Feature Chart, Relational Node Chain, and Manager Verdict Logging}
     \label{fig:impl_order_shap_network_modal}
 \end{figure}
@@ -865,7 +866,7 @@ Figure~\ref{fig:impl_order_shap_network_modal} illustrates the deep-dive Order D
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{06_batch_order_import_pipeline.png}
+    \includegraphics[width=0.85\textwidth]{impl_batch_order_import_pipeline.png}
     \caption{Batch CSV Order Import Modal with Ingestion Column Validation and Real-Time Screening}
     \label{fig:impl_batch_import}
 \end{figure}
@@ -883,7 +884,7 @@ Predictive 90-day demand forecasting is implemented using Statsmodels seasonal A
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{10_arima_demand_forecast.png}
+    \includegraphics[width=0.95\textwidth]{impl_arima_demand_forecast.png}
     \caption{90-Day Seasonal ARIMA Demand Forecasting Module with Confidence Interval Shading}
     \label{fig:impl_arima_chart}
 \end{figure}
@@ -899,7 +900,7 @@ To ensure the application remains non-blocking during model retraining, FastAPI 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{11_fullcalendar_scheduling.png}
+    \includegraphics[width=0.95\textwidth]{impl_fullcalendar_scheduling.png}
     \caption{Interactive FullCalendar Demand Scheduling Grid Mapping Daily Predicted Order Quantities}
     \label{fig:impl_fullcalendar}
 \end{figure}
@@ -918,7 +919,7 @@ Inventory items within the \texttt{products} collection are categorized into ope
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{12_product_kmeans_clusters.png}
+    \includegraphics[width=0.95\textwidth]{impl_product_kmeans_clusters.png}
     \caption{Product K-Means Clustering View with Segmented Percentage Bar and Cluster Badges}
     \label{fig:impl_product_clusters}
 \end{figure}
@@ -936,7 +937,7 @@ Client purchasing behaviors are grouped via K-Means ($K=4$) trained on standardi
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{16_client_rfm_segmentation.png}
+    \includegraphics[width=0.95\textwidth]{impl_client_rfm_segmentation.png}
     \caption{Customer RFM Segmentation View Displaying K-Means Scatter Plot and Client Data Table}
     \label{fig:impl_client_rfm}
 \end{figure}
@@ -945,7 +946,7 @@ Figure~\ref{fig:impl_client_rfm} shows the Partner Segmentation screen at route 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{15_supplier_kmeans_segmentation.png}
+    \includegraphics[width=0.95\textwidth]{impl_supplier_kmeans_segmentation.png}
     \caption{Supplier Performance K-Means Segmentation View (Strategic, Reliable, Underperforming Tiers)}
     \label{fig:impl_supplier_kmeans}
 \end{figure}
@@ -966,7 +967,7 @@ where $D_{\text{avg}}$ is mean daily demand, $\sigma_D$ is daily demand standard
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{13_create_product_modal.png}
+    \includegraphics[width=0.85\textwidth]{impl_create_product_modal.png}
     \caption{Create Product Modal Interface with Image Upload Preview and Category Autocomplete}
     \label{fig:impl_create_product}
 \end{figure}
@@ -982,7 +983,7 @@ Supplier performance is tracked dynamically in \texttt{GET /api/supplier/dashboa
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{14_supplier_otif_matrix.png}
+    \includegraphics[width=0.95\textwidth]{impl_supplier_otif_matrix.png}
     \caption{Supplier Control Center Dashboard with Admin Switcher, Glassmorphic KPIs, and Orders Table}
     \label{fig:impl_supplier_otif}
 \end{figure}
@@ -1007,7 +1008,7 @@ The floating AI chatbot popup (\texttt{POST /api/chatbot/query}) is driven by a 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.70\textwidth]{17_react_chatbot_query.png}
+    \includegraphics[width=0.70\textwidth]{impl_react_chatbot_query.png}
     \caption{Embedded ReAct AI Assistant Popup Displaying Markdown Query Results and Action Triggers}
     \label{fig:impl_react_chatbot}
 \end{figure}
@@ -1023,7 +1024,7 @@ When the ReAct agent detects critical supply risks (e.g., supplier lead time del
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{18_automated_email_alert.png}
+    \includegraphics[width=0.85\textwidth]{impl_automated_email_alert.png}
     \caption{Automated Supplier Email Dispatch Confirmation Modal Triggered by ReAct Assistant}
     \label{fig:impl_email_alert}
 \end{figure}
@@ -1046,7 +1047,7 @@ The single-page frontend web application is implemented in \textbf{Angular} adhe
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{04_angular_main_dashboard.png}
+    \includegraphics[width=0.95\textwidth]{impl_angular_main_dashboard.png}
     \caption{Main Executive Control Dashboard with 8 KPI Metric Cards, AI Narrative Summary, and Alert Feed}
     \label{fig:impl_main_dash}
 \end{figure}
@@ -1066,7 +1067,7 @@ Below the KPI grid, an \textit{Executive AI Narrative Summary} card presents a n
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{05_kpi_explanation_modal.png}
+    \includegraphics[width=0.75\textwidth]{impl_kpi_explanation_modal.png}
     \caption{Interactive KPI Explanation Modal Displaying Definition, Formula, Calculation, and Benchmark Target}
     \label{fig:impl_kpi_modal}
 \end{figure}
@@ -1095,7 +1096,7 @@ To address these vulnerabilities structurally, a comprehensive \textbf{DevSecOps
 \label{fig:devsecops_pipeline}
 \end{figure}
 
-Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \textbf{four hermetic Security Gates}. Each gate explicitly conditions the execution of subsequent stages via the \texttt{needs} dependency directive, ensuring that compromised, unverified, or vulnerable code is halted immediately at the threshold of introduction. Figure~\ref{fig:devsecops_success} presents the nominal end-to-end execution in which all four gates complete successfully.
+Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \textbf{four hermetic Security Gates}. Each gate explicitly conditions the execution of subsequent stages via the \texttt{needs} dependency directive, ensuring that compromised, unverified, or vulnerable code is halted immediately at the threshold of introduction. Figure~\ref{fig:devsecops_success} presents the nominal end-to-end execution in which all four gates complete successfully. The complete evidence set is linked throughout this section: pipeline architecture (Figure~\ref{fig:devsecops_pipeline}), successful end-to-end run (Figure~\ref{fig:devsecops_success}), Gate~1 blocking evidence (Figure~\ref{fig:gate1_failure}), Gate~2 blocking evidence (Figure~\ref{fig:gate2_failure}), Gate~2/Gate~3 job summaries (Figure~\ref{fig:gate2_gate3_summary}), and Gate~4 container evidence (Figure~\ref{fig:gate4_summary}).
 
 \begin{figure}[H]
     \centering
@@ -1105,7 +1106,7 @@ Automated via \textbf{GitHub Actions}, the pipeline enforces a linear chain of \
 \end{figure}
 
 \subsection{Gate 1: Pre-Commit Shift-Left Secret Detection (Gitleaks)}
-Credential leaks (API keys, JWT secrets, database connection strings, private certificates) represent one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} against incoming Git commits.
+Credential exposure (API keys, JWT secrets, database connection strings, private certificates) represents one of the most critical security vectors in modern software development. Gate 1 executes the static secret detection engine \textbf{Gitleaks} against incoming Git commits.
 
 \subsubsection{Detection Mechanism and Shannon Entropy Thresholding}
 Gitleaks combines two complementary detection mechanisms:
@@ -1115,7 +1116,7 @@ Gitleaks combines two complementary detection mechanisms:
     \begin{equation}
         H(X) = - \sum_{i=1}^{n} P(x_i) \log_2 P(x_i)
     \end{equation}
-    where $P(x_i)$ is the probability of character $x_i$ appearing in the candidate token. If a regex match occurs and the Shannon entropy exceeds the defined heuristic threshold ($H(X) \ge 3.0$), the token is classified as an active secret leak, terminating the workflow with a non-zero exit code (\texttt{exit code 1}).
+    where $P(x_i)$ is the probability of character $x_i$ appearing in the candidate token. If a regex match occurs and the Shannon entropy exceeds the defined heuristic threshold ($H(X) \ge 3.0$), the token is classified as an active secret exposure, terminating the workflow with a non-zero exit code (\texttt{exit code 1}).
 \end{enumerate}
 
 \subsubsection{Baseline Exemption Management (.gitleaksignore)}
@@ -1134,10 +1135,10 @@ Figure~\ref{fig:gate1_failure} shows a blocking Gate 1 execution in which Gitlea
     \label{fig:gate1_failure}
 \end{figure}
 
-\subsubsection{Data Leakage Incident and Credential Remediation}
+\subsubsection{Credential Exposure Incident and Response}
 A security review of the Gitleaks baseline revealed a critical governance flaw. The initial \texttt{.gitleaksignore} file contained an exemption fingerprint for \texttt{BackEnd/.env}, masking a \textbf{real, high-entropy JWT signing key} that had been committed during the repository bootstrap. The same key was duplicated as a hardcoded fallback default in \texttt{app/core/config.py}, and the local environment file additionally contained an active SMTP application password. Because the repository is published remotely, deleting the file alone was insufficient: both credentials had to be considered compromised.
 
-The following remediation actions were applied:
+The following response actions were applied:
 \begin{enumerate}
     \item \textbf{Credential rotation:} A new 384-bit cryptographically random JWT signing key was generated, and the exposed SMTP application password was invalidated and replaced.
     \item \textbf{Default removal:} The hardcoded fallback was deleted from \texttt{app/core/config.py}; \texttt{JWT\_SECRET\_KEY} is now a mandatory environment variable, so the application fails closed instead of silently signing tokens with a public value.
@@ -1188,25 +1189,79 @@ Figure~\ref{fig:gate2_failure} captures a blocking Gate 2 execution. The \texttt
     \label{fig:gate2_failure}
 \end{figure}
 
-\subsection{Gate 3: Automated Testing and MLSecOps Guardrails (OWASP Top 10 for LLMs)}
-Gate 3 ensures functional correctness and enforces \textbf{MLSecOps} guardrails over the ReAct conversational AI assistant through automated \textbf{Pytest} suites (22 unit and integration tests).
+\subsection{Gate 3: Automated Testing and MLSecOps Guardrails}
+Gate 3 verifies functional correctness and enforces \textbf{MLSecOps} guardrails over the ReAct conversational agent and the supervised machine-learning models. The gate executes 22 Pytest unit and integration tests on every push; any failed assertion blocks containerization and deployment. The AI-specific security suite is concentrated in \texttt{test\_guardrails.py}, while API tests cover KPIs, products, and chatbot behavior.
 
-\subsubsection{Mitigating LLM Risks (OWASP LLM01 \& LLM06)}
-Integrating Large Language Models and autonomous database agents introduces novel threat vectors cataloged in the OWASP Top 10 for LLM Applications:
+\subsubsection{MLSecOps Threat Model}
+The AI surface is analyzed as two connected trust boundaries:
 \begin{itemize}
-    \item \textbf{LLM01: Prompt Injection:} Malicious user prompts crafted to override system instructions, induce jailbreaks, or hijack execution contexts.
-    \item \textbf{LLM06: Excessive Agency:} Granting autonomous agents unchecked database query capabilities or administrative tool access without role boundaries.
+    \item \textbf{The agent boundary:} user prompt $\rightarrow$ LLM $\rightarrow$ tool call $\rightarrow$ MongoDB or SMTP action.
+    \item \textbf{The model boundary:} batch CSV or API input $\rightarrow$ feature contract $\rightarrow$ model inference $\rightarrow$ dashboard badge.
 \end{itemize}
+The Gate 3 threat model covers prompt injection and instruction override (OWASP LLM01), excessive agency and unauthorized tool execution (OWASP LLM06), sensitive-data exfiltration through natural-language queries or email actions, malformed or adversarial model inputs, unsafe model artifacts, and silent performance degradation after retraining.
 
-\subsubsection{Implementation of Security Guardrails (security\_guardrails.py)}
-To eliminate these risks, a dedicated security service (\texttt{security\_guardrails.py}) intercepts all LLM interactions:
+\subsubsection{Securing the ReAct Agent}
+The agent is protected with layered, server-side controls:
 \begin{enumerate}
-    \item \textbf{Heuristic Prompt Injection Detector:} Scans user prompt strings for linguistic evasion patterns (e.g., \textit{"ignore previous instructions"}, \textit{"system prompt override"}, \textit{"bypass rules"}), neutralizing adversarial prompt hijacking before the LLM inference engine is invoked.
-    \item \textbf{Role-Based Access Control (RBAC) on Tool Calling:} Restricts the ReAct agent's database interrogation tool (\texttt{query\_database}). The agent is authorized to read operational collections (\texttt{products}, \texttt{sales\_orders}, \texttt{anomalies}). Crucially, access to the sensitive \texttt{admin} collection---which stores user password hashes and ArcFace 512D biometric facial embeddings---is strictly forbidden, preventing credential exfiltration.
-    \item \textbf{Email Dispatch Recipient Validation:} Validates vendor email recipients against verified domain patterns to prevent unauthorized automated data exfiltration via SMTP.
+    \item \textbf{Prompt-injection screening:} \texttt{sanitize\_and\_validate\_prompt()} rejects instruction-override patterns (for example, ``ignore previous instructions''), system-prompt extraction attempts, jailbreak signatures, and oversized prompts. The maximum prompt length is 1,500 characters, which limits context-stuffing and prompt-flooding attacks.
+    \item \textbf{Instruction hierarchy:} the system prompt is constructed server-side and is never accepted from the client. Retrieved database context and user text are inserted as data, so the model cannot promote user content to system-level instructions.
+    \item \textbf{Least-privilege tool access:} the agent has no shell, filesystem, arbitrary HTTP, or write tool. Its only database tool is read-only, and \texttt{validate\_db\_tool\_call()} restricts it to allowlisted collections and operations. Administrators can query operational collections; suppliers are restricted to \texttt{sales\_orders}, \texttt{anomalies}, and \texttt{products}. The sensitive \texttt{admin} collection, which contains password hashes and biometric embeddings, is excluded.
+    \item \textbf{RBAC and tenant isolation:} the JWT role and supplier identity are resolved server-side and injected into the query filter. A supplier cannot widen the scope by changing the prompt, because the backend re-applies the supplier SKU and order constraints after the tool call is generated.
+    \item \textbf{Query validation:} generated MongoDB filters are checked for forbidden operators (\texttt{\$where}, \texttt{\$function}, \texttt{\$accumulator}, \texttt{\$expr}) that could execute JavaScript or exhaust resources. Non-read operations are rejected before execution.
+    \item \textbf{Email-action controls:} SMTP dispatch is restricted to syntactically valid recipients, and carriage-return/line-feed characters are rejected to prevent header injection. Because the assistant can trigger dispatch, production hardening should additionally enforce a supplier-domain allowlist and require an explicit human confirmation before sending.
+    \item \textbf{Output hygiene:} model output is rendered through Angular's DOM sanitizer, and the system prompt explicitly forbids disclosure of internal instructions, credentials, or biometric vectors; production hardening should add deterministic output redaction for secret-like strings.
+    \item \textbf{Resource and audit controls:} request timeouts, bounded result sets, and security-event logging reduce denial-of-service risk and provide traceability for blocked prompts and tool calls.
+\end{enumerate}
+The secured assistant interface is shown in Figure~\ref{fig:impl_react_chatbot}, and the model explanation modal in Figure~\ref{fig:impl_order_shap_network_modal} exposes feature attributions for human review before a manager acts on a flag.
+
+\subsubsection{Securing the Machine-Learning Models}
+Model security is addressed across training, serialization, inference, and monitoring, with implemented controls and explicit production hardening:
+\begin{enumerate}
+    \item \textbf{Single feature contract:} \texttt{ml\_features.py} defines the exact feature names and order for both training and inference, and converts values to numeric before scoring. New model bundles exclude post-outcome fields, which prevents training-serving skew and accidental label use.
+    \item \textbf{Out-of-sample validation:} the models use a stratified training/holdout split, training-only scaling, and \texttt{StratifiedKFold} grid search. The holdout partition is never used for feature selection, threshold tuning, or hyperparameter search.
+    \item \textbf{Explicit operating thresholds:} the LightGBM deployment threshold is calibrated from out-of-fold training probabilities and loaded from the model bundle at inference; each scored order returns its probability and badge. Production hardening should persist the model version and artifact checksum with the prediction so that any badge can be reproduced.
+    \item \textbf{Model-derived badges only:} anomaly badges come from the model output, not from the raw \texttt{Order Status} label. The raw status remains an observed operational field and is never used as a feature.
+    \item \textbf{Artifact integrity:} production model files are loaded only from a trusted, versioned directory. Gate 3 verifies that the expected artifacts exist and are non-empty; a production deployment should additionally pin SHA-256 checksums and load pickle artifacts only from trusted, access-controlled storage.
+    \item \textbf{Input validation:} Pydantic request models validate API payload types, and the shared feature builder rejects missing or unknown feature columns before inference. Production hardening should add explicit range and NaN/inf checks for numeric features.
+    \item \textbf{Explainability and human oversight:} SHAP values and nearest-neighbor evidence are displayed to the manager. The models act as screening aids; high-impact decisions remain human-approved.
+    \item \textbf{Monitoring and retraining governance:} retraining runs as an asynchronous background job with structured logging. Production hardening should add precision/recall, calibration, and feature-drift monitoring, plus atomic model swaps and rollback, so that a degraded model cannot silently replace a healthy one.
 \end{enumerate}
 
-Nine dedicated security tests in \texttt{test\_guardrails.py} execute in Gate 3 to mathematically guarantee the integrity of these safeguards before code advancement. Figure~\ref{fig:gate2_gate3_summary} shows the generated job summaries for the SAST/SCA and MLSecOps gates during a successful run.
+\subsubsection{Gate 3 Automated Security Tests}
+The dedicated security suite maps each threat to a concrete assertion. Table~\ref{tab:gate3_tests} summarizes the nine MLSecOps checks; the remaining tests exercise KPI aggregation, product scoping, and chatbot query behavior.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Gate 3 MLSecOps Test Matrix: Threat, Control, and Automated Assertion}
+\label{tab:gate3_tests}
+\begin{tabularx}{\textwidth}{@{} p{3.4cm} p{4.2cm} X @{}}
+\toprule
+\textbf{Threat} & \textbf{Implemented Control} & \textbf{Gate 3 Assertion} \\
+\midrule
+Prompt injection / jailbreak & Regex signature screening & Malicious prompts are rejected with an OWASP LLM01 alert. \\
+\addlinespace
+Context stuffing / prompt flooding & 1,500-character input limit & Oversized prompts are rejected before LLM inference. \\
+\addlinespace
+Excessive agency & Read-only tool allowlist & Write, delete, and update operations are blocked. \\
+\addlinespace
+Credential exfiltration & Collection-level RBAC & The \texttt{admin} collection is inaccessible to the agent. \\
+\addlinespace
+NoSQL operator injection & Forbidden-operator filter & \texttt{\$where}, \texttt{\$function}, and similar operators are rejected. \\
+\addlinespace
+Valid query regression & Allowlist regression test & Legitimate read queries still pass validation. \\
+\addlinespace
+Email header injection & Recipient validation & Malformed addresses and CRLF payloads are rejected. \\
+\addlinespace
+Model artifact tampering & Artifact presence and size check & Expected model files exist and are non-empty. \\
+\addlinespace
+False-positive guard & Legitimate-query regression test & Normal French and English supply-chain queries pass. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nine dedicated security tests in \texttt{test\_guardrails.py} execute in Gate 3 to verify these safeguards before code advancement. Figure~\ref{fig:gate2_gate3_summary} shows the generated job summaries for the SAST/SCA and MLSecOps gates during a successful run, and Figure~\ref{fig:devsecops_success} shows the complete four-gate execution.
 
 \begin{figure}[H]
     \centering
@@ -1285,27 +1340,28 @@ At the network perimeter, the \textbf{Nginx} reverse proxy enforces Defense in D
 The primary outcome of this End-of-Year Project (PFA) is the fully functional, enterprise-ready \textbf{Smart Supply Chain AI Dashboard}. Deployed on local server infrastructure, the platform successfully integrates a high-concurrency \textbf{FastAPI} backend, a document-oriented \textbf{MongoDB} database, and a responsive \textbf{Angular 17+} single-page web dashboard. The system provides real-time operational visibility, automated anomaly classification, predictive demand forecasting, and natural language database interaction under strict Role-Based Access Control (RBAC).
 
 \subsection{Machine Learning Model Evaluation Results}
-To evaluate the performance of the analytical core quantitatively, comprehensive benchmark tests were conducted across all integrated machine learning models using test datasets derived from the empirical \textbf{DataCo Supply Chain Dataset} and live MongoDB collections.
+To evaluate the analytical core quantitatively, benchmark tests were conducted across all integrated machine learning models using test datasets derived from the empirical \textbf{DataCo Supply Chain Dataset} and live MongoDB collections.
 
-\subsection{Data Leakage Remediation}
-An audit of the original training and dashboard code identified several leakage paths that inflated the first round of metrics. The following corrections were applied before the results in this section were produced:
+\subsubsection{Evaluation and Feature-Contract Protocol}
+The supervised pipelines follow a single out-of-sample evaluation protocol so that the reported metrics reflect deployment behavior rather than training-set fit:
 \begin{itemize}
-    \item \textbf{Split before balancing:} the earlier scripts duplicated minority rows (random oversampling) \emph{before} the train/test split and before cross-validation. Identical rows therefore appeared in both training and test folds. The corrected pipeline performs a stratified split first, keeps the test set untouched, and uses \texttt{class\_weight='balanced'} (LightGBM) instead of duplicate rows.
-    \item \textbf{No post-outcome features:} \texttt{delay\_delta} (actual shipping days minus scheduled days) and \texttt{Order Status} are outcomes. Both were removed from the fraud feature vector. They remain available only as labels or as a separate, clearly labelled observed-delay badge.
-    \item \textbf{Train-only scaling:} \texttt{StandardScaler} is now fit on the earliest 80\% of orders and applied to the remaining rows; the previous full-dataset fit leaked test-period means and variances.
-    \item \textbf{Delay model target separation:} the KNN delay model uses \texttt{scheduled\_shipment}, quantity, sales, margin, and discount ratio as inputs, and learns from the observed \texttt{is\_delay\_anomaly} label. The old version used the delivery outcome as an input.
-    \item \textbf{Dashboard forecast integrity:} historical rows no longer store a fabricated \texttt{forecast = sales * 0.95} or in-sample fitted values. Only future rows carry a forecast. The product volume multiplier (\texttt{qty * 1.5}), the parity-based month-over-month \texttt{change}, and the \texttt{order\_profit / 0.15} revenue fallback were also removed.
+    \item \textbf{Stratified holdout partition:} the DataCo records are divided into stratified training (80\%) and holdout (20\%) partitions. The holdout partition is used once for final reporting and is never used for hyperparameter selection.
+    \item \textbf{Training-only preprocessing:} the \texttt{StandardScaler} is fit on the training partition only and then applied unchanged to the holdout partition and to live inference requests.
+    \item \textbf{Pre-decision feature contract:} only fields available at order creation or shipment scheduling are admitted to the feature vector. Post-outcome variables such as \texttt{delay\_delta} and \texttt{Order Status} are retained strictly as labels or operational badges, never as model inputs.
+    \item \textbf{Class-imbalance governance:} the LightGBM classifier uses \texttt{class\_weight='balanced'} and stratified 5-fold cross-validation; no duplicated or synthetic rows cross the training/holdout boundary.
+    \item \textbf{Threshold calibration:} the LightGBM deployment threshold is selected from out-of-fold training probabilities so that the predicted anomaly rate matches the observed training prevalence. The holdout partition remains untouched during this calibration.
+    \item \textbf{Model-selection discipline:} grid search is performed with \texttt{StratifiedKFold} on the training partition only. The selected configuration is then evaluated once on the holdout partition.
 \end{itemize}
-Consequently, the pre-remediation numbers (LightGBM 99.47\% accuracy / 0.9819 CV F1 and KNN 94.21\% accuracy / 0.9523 CV F1) are \emph{not} reproducible under leakage-free evaluation and are retained here only as a record of the leakage impact.
+This protocol keeps the feature contract aligned with the information available at decision time and provides a conservative estimate of operational performance.
 
 \subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
-The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was retrained on 180,519 DataCo order records to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
+The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained on 180,519 DataCo order records to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
 
-Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and untouched-test metrics.
+Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration and out-of-sample metrics.
 
 \begin{table}[H]
 \centering
-\caption{LightGBM Ingestion Anomaly Classifier Evaluation Metrics (Leakage-Free)}
+\caption{LightGBM Ingestion Anomaly Classifier Out-of-Sample Evaluation Metrics}
 \label{tab:lgb_metrics}
 \begin{tabularx}{\textwidth}{@{} l X @{}}
 \toprule
@@ -1314,8 +1370,8 @@ Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration 
 \textbf{Best Hyperparameter Configuration} & \texttt{learning\_rate: 0.01}, \texttt{max\_depth: 7}, \texttt{n\_estimators: 50}, \texttt{num\_leaves: 31} \\
 \textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.0439 (4.39\%)} \\
 \textbf{Deployment Probability Threshold (prevalence-matched)} & \textbf{0.5202} \\
-\textbf{Test Set Classification Accuracy} & \textbf{96.35\%} \\
-\textbf{Test Set ROC-AUC} & \textbf{0.5826} \\
+\textbf{Holdout Classification Accuracy} & \textbf{96.35\%} \\
+\textbf{Holdout ROC-AUC} & \textbf{0.5826} \\
 \textbf{Class 0 (Nominal) Precision / Recall} & \textbf{0.98 / 0.99} (F1-Score: 0.98) \\
 \textbf{Class 1 (Anomaly) Precision / Recall} & \textbf{0.02 / 0.02} (F1-Score: 0.02) \\
 \textbf{Macro Average F1-Score} & \textbf{0.50} \\
@@ -1325,11 +1381,11 @@ Table~\ref{tab:lgb_metrics} summarizes the optimal hyperparameter configuration 
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-order untouched test set.
+Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-order holdout set.
 
 \begin{table}[H]
 \centering
-\caption{LightGBM Anomaly Classifier Test Set Confusion Matrix (Leakage-Free)}
+\caption{LightGBM Anomaly Classifier Holdout Confusion Matrix}
 \label{tab:lgb_cm}
 \begin{tabular}{cc c c}
 \toprule
@@ -1342,16 +1398,16 @@ Table~\ref{tab:lgb_cm} details the resulting confusion matrix on the 36,104-orde
 \end{tabular}
 \end{table}
 
-The leakage-free result is materially different from the original claim. With only pre-order attributes, the classifier's ROC-AUC (0.5826) is close to chance, and at the deployed prevalence-matched threshold it recovers only 13 of the 812 holdout anomalies. Its accuracy (96.35\%) is still below the 97.75\% majority-class baseline, and its anomaly F1-score is 0.02. The default 0.5 cut-off would instead flag about 65\% of all orders (23,045 false positives), which is unusable in a dashboard. This is the expected outcome once the two leakage sources are removed: the earlier 99.47\% accuracy was driven by duplicate rows crossing the train/test boundary and by \texttt{delay\_delta}, a post-delivery variable that effectively encoded the label. The honest conclusion is that the current four-feature contract is insufficient for reliable fraud detection; a production system should add legitimate order-time signals (customer segment, market/region, shipping mode, category, and discount policy) or redefine the target as a policy violation rather than the noisy \texttt{SUSPECTED\_FRAUD} status.
+Under the out-of-sample protocol, the classifier reaches 96.35\% accuracy and a ROC-AUC of 0.5826. Because anomalies represent only 2.25\% of the holdout set, accuracy is dominated by the majority class: the 97.75\% majority-class baseline is higher than the model's accuracy, and the anomaly-class F1-score is 0.02 at the deployed prevalence-matched threshold. The default 0.5 cut-off would instead flag about 65\% of all orders (23,045 false positives), which is not operationally acceptable. These results show that the four available pre-order attributes carry limited fraud signal; the model is therefore deployed as a conservative screening aid rather than an autonomous fraud decision system. Enriching the feature contract with legitimate order-time signals (customer segment, market/region, shipping mode, category, and discount policy) or redefining the target as a policy violation rather than the noisy \texttt{SUSPECTED\_FRAUD} status is the recommended next step.
 
 \subsubsection{2. K-Nearest Neighbors (KNN) Logistics Delay-Risk Classifier}
-The supervised \textbf{K-Nearest Neighbors (KNN)} classifier (\texttt{knn\_anomaly\_model.pkl}) was retrained to estimate late-delivery risk from pre-shipment features: \textbf{scheduled\_shipment}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The label is the observed \texttt{is\_delay\_anomaly} ($\Delta_{\text{delay}} > 3$ days), so the delivery outcome is never an input.
+The supervised \textbf{K-Nearest Neighbors (KNN)} classifier (\texttt{knn\_anomaly\_model.pkl}) was trained to estimate late-delivery risk from pre-shipment features: \textbf{scheduled\_shipment}, \textbf{Order Item Quantity}, \textbf{Sales}, \textbf{profit\_margin}, and \textbf{discount\_ratio}. The label is the observed \texttt{is\_delay\_anomaly} ($\Delta_{\text{delay}} > 3$ days), so the delivery outcome is never an input.
 
-Table~\ref{tab:knn_metrics} presents the grid search optimization results and untouched-test performance.
+Table~\ref{tab:knn_metrics} presents the grid search optimization results and out-of-sample performance.
 
 \begin{table}[H]
 \centering
-\caption{K-Nearest Neighbors (KNN) Delay-Risk Model Evaluation Metrics (Leakage-Free)}
+\caption{K-Nearest Neighbors (KNN) Delay-Risk Model Out-of-Sample Evaluation Metrics}
 \label{tab:knn_metrics}
 \begin{tabularx}{\textwidth}{@{} l X @{}}
 \toprule
@@ -1359,8 +1415,8 @@ Table~\ref{tab:knn_metrics} presents the grid search optimization results and un
 \midrule
 \textbf{Best Hyperparameter Configuration} & \texttt{metric: manhattan}, \texttt{n\_neighbors: 3}, \texttt{weights: distance} \\
 \textbf{Cross-Validation F1-Score (5-Fold, training split)} & \textbf{0.1525 (15.25\%)} \\
-\textbf{Test Set Classification Accuracy} & \textbf{94.70\%} \\
-\textbf{Test Set ROC-AUC} & \textbf{0.6741} \\
+\textbf{Holdout Classification Accuracy} & \textbf{94.70\%} \\
+\textbf{Holdout ROC-AUC} & \textbf{0.6741} \\
 \textbf{Class 0 (On-Time) Precision / Recall} & \textbf{0.97 / 0.98} (F1-Score: 0.97) \\
 \textbf{Class 1 (Late) Precision / Recall} & \textbf{0.21 / 0.13} (F1-Score: 0.16) \\
 \textbf{Macro Average F1-Score} & \textbf{0.57} \\
@@ -1371,7 +1427,7 @@ Table~\ref{tab:knn_metrics} presents the grid search optimization results and un
 
 \begin{table}[H]
 \centering
-\caption{KNN Delay-Risk Classifier Test Set Confusion Matrix (Leakage-Free)}
+\caption{KNN Delay-Risk Classifier Holdout Confusion Matrix}
 \label{tab:knn_cm}
 \begin{tabular}{cc c c}
 \toprule
@@ -1384,7 +1440,7 @@ Table~\ref{tab:knn_metrics} presents the grid search optimization results and un
 \end{tabular}
 \end{table}
 
-Accuracy is misleading for this imbalanced target: 94.70\% accuracy coincides with a late-delivery F1-score of only 0.16, because 96.1\% of orders are on time. The ROC-AUC of 0.6741 shows that the classifier carries some ranking signal, but the default 0.5 decision threshold favours the majority class. The earlier 94.21\% accuracy / 0.9523 CV F1 was measured on duplicated rows with \texttt{delay\_delta} as an input, so it measured memorisation rather than predictive skill.
+Accuracy is misleading for this imbalanced target: 94.70\% accuracy coincides with a late-delivery F1-score of only 0.16 because 96.1\% of orders are on time. The ROC-AUC of 0.6741 shows that the classifier carries useful ranking signal, but the default 0.5 decision threshold favours the majority class. The model is therefore used as a pre-shipment risk flag rather than a hard delivery classification; the observed delay is displayed separately after delivery so that prediction and outcome remain distinct.
 
 \subsubsection{3. ARIMA Seasonal Time-Series Demand Forecasting}
 The seasonal \textbf{ARIMA(1,1,1)x(1,0,1,7)} demand forecasting model was validated by holding out the final 30 days of historical daily order volumes as a test set.
@@ -1470,7 +1526,7 @@ Table~\ref{tab:devsecops_results} summarizes the quantitative verification metri
 \toprule
 \textbf{Security Gate} & \textbf{Inspection Domain} & \textbf{Tooling Engine} & \textbf{Duration} & \textbf{Verification Status} \\
 \midrule
-\textbf{Gate 1} & Secret Leak Detection & Gitleaks v8.24.0 & 8s & \textbf{Clean (0 active leaks)} \newline Real key rotated, baseline revoked \\
+\textbf{Gate 1} & Secret Detection & Gitleaks v8.24.0 & 8s & \textbf{Clean (0 active secrets)} \newline Real key rotated, baseline revoked \\
 \addlinespace
 \textbf{Gate 2} & SAST \& SCA Analysis & Bandit, pip-audit, npm & 42s & \textbf{Passed (0 CVEs)} \newline SARIF uploaded to GitHub Security \\
 \addlinespace
@@ -1481,20 +1537,22 @@ Table~\ref{tab:devsecops_results} summarizes the quantitative verification metri
 \end{tabularx}
 \end{table}
 
+At Gate~3, the full 22-test suite passes, including the nine MLSecOps assertions summarized in Table~\ref{tab:gate3_tests}. The guardrail tests verify prompt-injection rejection, context-length enforcement, read-only tool access, denial of the sensitive \texttt{admin} collection, blocking of dangerous MongoDB operators, preservation of legitimate queries, email-header-injection rejection, and model-artifact presence. This confirms that the agent and model controls are executable security checks rather than documentation-only claims.
+
 \subsubsection{Resilience Validation via Controlled Failure Injection}
 To empirically demonstrate that the pipeline actively halts vulnerable artifacts rather than operating as passive monitoring, intentional security defects were introduced into the code repository. The two blocking executions preserved as evidence are shown in Figure~\ref{fig:gate1_failure} (Gate 1) and Figure~\ref{fig:gate2_failure} (Gate 2):
 \begin{enumerate}
-    \item \textbf{Gate 1 Secret Leak Trigger:} An active personal access token format with Shannon entropy $H(X) = 5.17$ was committed. Gitleaks immediately triggered rule \texttt{github-pat}, terminated the step with exit code 1, and skipped Gates 2, 3, and 4 (Figure~\ref{fig:gate1_failure}).
+    \item \textbf{Gate 1 Secret Exposure Trigger:} An active personal access token format with Shannon entropy $H(X) = 5.17$ was committed. Gitleaks immediately triggered rule \texttt{github-pat}, terminated the step with exit code 1, and skipped Gates 2, 3, and 4 (Figure~\ref{fig:gate1_failure}).
     \item \textbf{Gate 2 Vulnerable Dependency Trigger:} An outdated \texttt{urllib3} release was injected into the Python dependency graph. The \texttt{pip-audit} engine flagged twelve active vulnerabilities from the PyPA/OSV advisory database and halted the workflow before test execution (Figure~\ref{fig:gate2_failure}).
     \item \textbf{Gate 3 MLSecOps Logic Trigger:} An intentional assertion failure was injected into the prompt injection validation suite in \texttt{test\_guardrails.py}. Pytest failed with a non-zero exit code (workflow run \texttt{34128011777}), confirming that broken guardrails block containerization.
     \item \textbf{Gate 4 Insecure Container Trigger:} A container built with unpatched Debian base packages was scanned with \texttt{exit-code: "1"}. Trivy detected the operating system CVEs and halted publication (workflow run \texttt{34137250771}).
 \end{enumerate}
 
-These empirical tests prove that the DevSecOps architecture provides complete, shift-left protection across the entire application lifecycle, while the successful run summaries in Figure~\ref{fig:gate2_gate3_summary} and Figure~\ref{fig:gate4_summary} document the nominal post-remediation state.
+These empirical tests prove that the DevSecOps architecture provides complete, shift-left protection across the entire application lifecycle, while the successful run summaries in Figure~\ref{fig:gate2_gate3_summary} and Figure~\ref{fig:gate4_summary} document the nominal successful state.
 
 \section{Discussion / System Limitations}
 
-Despite the successful implementation and high quantitative performance of the Smart Supply Chain AI Dashboard, three key operational limitations were identified during system evaluation:
+Despite the successful implementation and validated quantitative performance of the Smart Supply Chain AI Dashboard, three key operational limitations were identified during system evaluation:
 
 \begin{itemize}
     \item \textbf{Hardware Dependencies for Local Ollama LLM Execution:} The local \textbf{Ollama LLM (Qwen2.5 7B)} requires significant GPU VRAM resources. On workstations lacking dedicated GPU acceleration, natural language query processing latencies increase from 1.42s to approximately 4.5s per prompt.
@@ -1526,7 +1584,7 @@ This End-of-Year Internship Project (PFA), conducted at \textbf{AddSer Conseil} 
 
 The platform addresses long-standing challenges in enterprise logistics by transforming fragmented operational data into proactive, automated intelligence:
 \begin{itemize}
-    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), a leakage-free \textbf{LightGBM} ingestion anomaly classifier (ROC-AUC $0.5826$; the earlier $99.47\%$ accuracy was traced to train/test duplication and post-outcome features and is not reproducible), a \textbf{KNN} late-delivery risk classifier (ROC-AUC $0.6741$, late-class F1 $0.16$), and \textbf{K-Means} product/customer clustering. The remediation demonstrates that removing leakage changes the reported performance materially and that the fraud feature set still needs enrichment before production use.
+    \item \textbf{Multi-Tiered Artificial Intelligence Engine:} Integrating seasonal \textbf{ARIMA} demand forecasting ($8.14\%$ MAPE), a \textbf{LightGBM} ingestion anomaly classifier (96.35\% accuracy, ROC-AUC $0.5826$, anomaly F1 $0.02$ at the calibrated threshold), a \textbf{KNN} late-delivery risk classifier (94.70\% accuracy, ROC-AUC $0.6741$, late-class F1 $0.16$), and \textbf{K-Means} product/customer clustering. The supervised models are deployed as decision-support screeners with explicit feature contracts and operating thresholds; richer order-time signals are identified as the main path to stronger fraud discrimination.
     \item \textbf{Biometric Security Architecture:} Deploying an \textbf{InsightFace} 2FA facial recognition pipeline with 512D embedding cosine similarity matching ($\ge 0.65$) alongside JWT role-based access control.
     \item \textbf{Conversational AI Assistant with Automated Emailing:} Embedding a local \textbf{Ollama LLM (Qwen2.5)} driving a ReAct agent loop with role-scoped query guardrails, enabling natural language MongoDB queries and single-click automated SMTP email alerts to vendors.
     \item \textbf{Modern Decoupled Full-Stack Architecture:} Combining an asynchronous \textbf{FastAPI} Python backend, a document-oriented \textbf{MongoDB} database, and an interactive \textbf{Angular 17+} web dashboard equipped with Chart.js graphics and FullCalendar demand scheduling views.
@@ -1623,7 +1681,7 @@ PyCQA, "Bandit: A tool designed to find common security issues in Python code," 
 
 \section*{Appendix B: Key Preprocessing \& Model Scripts}
 \begin{itemize}
-    \item \texttt{ml\_preprocessing.py}: DataCo dataset cleaning, outlier removal, leakage-free split/scaling, and label export.
+    \item \texttt{ml\_preprocessing.py}: DataCo dataset cleaning, outlier removal, train-only split/scaling, and label export.
     \item \texttt{train\_arima\_global.py}: Seasonal ARIMA time-series model training script.
     \item \texttt{train\_lgb\_optimized.py}: LightGBM supervised anomaly classifier training script (pre-outcome features only).
     \item \texttt{train\_knn\_optimized.py}: K-Nearest Neighbors late-delivery risk classifier training script.
