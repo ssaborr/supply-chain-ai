@@ -1357,6 +1357,8 @@ The supervised pipelines follow a single out-of-sample evaluation protocol so th
 \end{itemize}
 This protocol keeps the feature contract aligned with the information available at decision time and provides a conservative estimate of operational performance.
 
+The operational MongoDB collection used for the dashboard demonstration also contains ten synthetic fraud examples explicitly marked \texttt{is\_demo=True}. They are constructed to exercise the model-positive user-interface path and are excluded from every metric reported in this chapter; they are not part of the empirical evaluation.
+
 \subsubsection{1. LightGBM Supervised Ingestion Anomaly Classifier}
 The \textbf{LightGBM Classifier} (\texttt{lgb\_anomaly\_model.pkl}) was trained on 65,752 order-level records aggregated from the 180,519 DataCo line rows to detect unauthorized discount overrides and billing anomalies during batch CSV data ingestion. Hyperparameter optimization was conducted via 5-fold cross-validation Grid Search across \texttt{learning\_rate} ($0.01, 0.05, 0.1$), \texttt{max\_depth} ($3, 5, 7, -1$), \texttt{n\_estimators} ($50, 100, 200$), and \texttt{num\_leaves} ($15, 31, 63$), using only the training split.
 
