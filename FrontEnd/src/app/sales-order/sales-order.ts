@@ -679,7 +679,7 @@ export class SalesOrder implements OnInit, AfterViewInit {
     }
 
     if (order.anomaly_status === 'unusual') {
-      return `LightGBM analysis notes the client's order value of $${order.total_sales.toFixed(2)} is elevated, contributing to the suspicious fraud risk flag. Immediate review recommended before release.`;
+      return `LightGBM analysis flags this order as a policy anomaly: profit margin ${(order.profit_margin * 100).toFixed(1)}% with a ${(order.discount_ratio * 100).toFixed(1)}% catalog discount. Orders with margins below -2% or discounts at or above 20% require review before release.`;
     } else if (order.anomaly_status === 'delay anomaly') {
       return `Analysis indicates a critical shipping delay anomaly of ${order.delay_delta} days beyond scheduled shipment. Relational shared entity detection flags carrier bottleneck.`;
     } else {

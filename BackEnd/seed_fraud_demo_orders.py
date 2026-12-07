@@ -1,8 +1,8 @@
-"""Insert synthetic fraud demo orders for presentations.
+"""Insert synthetic policy-anomaly demo orders for presentations.
 
 These rows are synthetic and are explicitly marked with ``is_demo=True``.
-They use real catalog SKUs and prices, but their quantities, margins, and
-target label are constructed so that the current LightGBM bundle flags them.
+They use real catalog SKUs and prices, but their quantities and loss margins
+are constructed so that the current LightGBM policy screen flags them.
 They are not evidence of real fraud and should not be mixed into model
 evaluation results.
 
@@ -28,22 +28,22 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "processed_data" / "lgb_anomaly_model.pkl"
 
 DEMO_START_ID = 9_900_001
-# (SKU, quantity, profit margin). The SKUs all carry a 17% catalog discount.
-# The values are intentionally varied so the demo points spread across the
-# sales-volume and profit-margin axes instead of stacking on one row.
+# (SKU, quantity, profit margin). The SKUs all carry a 17% catalog discount;
+# the loss margins below make each row a policy anomaly under the deployed
+# screen.  Values are varied so the demo points spread across both axes.
 DEMO_SPECS = [
-    (828, 38, 0.26),
-    (828, 40, 0.20),
-    (677, 20, 0.24),
-    (677, 23, 0.38),
-    (677, 26, 0.30),
-    (677, 29, 0.22),
-    (677, 32, 0.36),
-    (677, 35, 0.28),
-    (786, 20, 0.40),
-    (786, 24, 0.32),
+    (828, 38, -0.025),
+    (828, 40, -0.04),
+    (677, 20, -0.06),
+    (677, 23, -0.08),
+    (677, 26, -0.03),
+    (677, 29, -0.10),
+    (677, 32, -0.05),
+    (677, 35, -0.12),
+    (786, 20, -0.07),
+    (786, 24, -0.09),
 ]
-DEMO_STATUS = "SUSPECTED_FRAUD"
+DEMO_STATUS = "PENDING"
 
 
 def _load_model() -> dict:
@@ -122,7 +122,7 @@ def _build_demo_orders(db, model_data: dict) -> list[dict]:
                     },
                 ],
                 "is_demo": True,
-                "demo_note": "Synthetic model-positive fraud example for presentation; not real fraud data.",
+                "demo_note": "Synthetic model-positive policy-anomaly example for presentation; not real fraud data.",
                 "demo_probability": round(probability, 4),
             }
         )
@@ -147,7 +147,7 @@ def _sync_badges() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed synthetic fraud demo orders.")
+    parser = argparse.ArgumentParser(description="Seed synthetic policy-anomaly demo orders.")
     parser.add_argument("--remove", action="store_true", help="Delete the demo orders and anomalies only.")
     parser.add_argument("--sync", action="store_true", help="Recompute model badges after insertion.")
     args = parser.parse_args()
@@ -163,7 +163,7 @@ def main() -> None:
         orders = _build_demo_orders(db, model_data)
         _remove_demo_orders(db)
         db["sales_orders"].insert_many(orders)
-        print(f"Inserted {len(orders)} synthetic fraud demo orders (IDs {DEMO_START_ID}-{DEMO_START_ID + len(orders) - 1}).")
+        print(f"Inserted {len(orders)} synthetic policy-anomaly demo orders (IDs {DEMO_START_ID}-{DEMO_START_ID + len(orders) - 1}).")
         for order in orders:
             print(f"  SO{order['id']}: model probability {order['demo_probability']:.4f}")
     finally:

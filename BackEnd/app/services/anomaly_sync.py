@@ -53,7 +53,7 @@ async def sync_anomalies_to_db(db):
     model_data = load_lgb_model()
     knn_data = load_knn_model()
     if not model_data:
-        logger.warning("LightGBM anomaly model could not be loaded. Skipping fraud flags.")
+        logger.warning("LightGBM anomaly model could not be loaded. Skipping policy flags.")
 
     try:
         # grab catalog categories to compute discount distributions
@@ -81,8 +81,8 @@ async def sync_anomalies_to_db(db):
             # description and the observed-delay flag.  It is never a feature.
             delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
 
-            is_lgb_fraud = 0
-            fraud_probability = 0.0
+            is_policy_anomaly = 0
+            policy_probability = 0.0
             if model_data:
                 try:
                     features = build_fraud_features(
@@ -94,11 +94,11 @@ async def sync_anomalies_to_db(db):
                         delay_delta=None,
                     )
                     if hasattr(model_data["model"], "predict_proba"):
-                        fraud_probability = float(model_data["model"].predict_proba(features)[0][1])
+                        policy_probability = float(model_data["model"].predict_proba(features)[0][1])
                         threshold = float(model_data.get("decision_threshold", 0.5))
-                        is_lgb_fraud = int(fraud_probability >= threshold)
+                        is_policy_anomaly = int(policy_probability >= threshold)
                     else:
-                        is_lgb_fraud = int(model_data["model"].predict(features)[0])
+                        is_policy_anomaly = int(model_data["model"].predict(features)[0])
                 except Exception:
                     pass
 
@@ -123,7 +123,7 @@ async def sync_anomalies_to_db(db):
 
             # Model-derived only.  ``Order Status`` is the label and must not
             # be OR-ed into the prediction.
-            anomaly_status = "unusual" if is_lgb_fraud == 1 else ("delay anomaly" if delay_risk == 1 else "valid")
+            anomaly_status = "unusual" if is_policy_anomaly == 1 else ("delay anomaly" if delay_risk == 1 else "valid")
 
             await db["sales_orders"].update_one(
                 {"_id": doc["_id"]},
@@ -132,7 +132,8 @@ async def sync_anomalies_to_db(db):
                     "delay_delta": delay_delta,
                     "delay_risk": delay_risk,
                     "observed_delay_anomaly": bool(delay_delta > 3),
-                    "fraud_probability": round(fraud_probability, 4),
+                    "anomaly_probability": round(policy_probability, 4),
+                    "fraud_probability": round(policy_probability, 4),
                     "delay_probability": round(delay_probability, 4),
                     "total_quantity": total_quantity,
                     "total_sales": round(total_sales, 2),
@@ -146,10 +147,13 @@ async def sync_anomalies_to_db(db):
             # when the order is now valid.
             if anomaly_status != "valid":
                 anomaly_type = "fraud" if anomaly_status == "unusual" else "delay"
-                anomaly_name = "Suspected Transaction Fraud" if anomaly_type == "fraud" else "Critical Shipping Delay"
-                anomaly_score = -round(fraud_probability if anomaly_type == "fraud" else delay_probability, 4)
+                anomaly_name = "Business Policy Anomaly" if anomaly_type == "fraud" else "Critical Shipping Delay"
+                anomaly_score = -round(policy_probability if anomaly_type == "fraud" else delay_probability, 4)
                 if anomaly_type == "fraud":
-                    anomaly_desc = f"Model flagged a transaction pattern with fraud probability {fraud_probability:.2%}."
+                    anomaly_desc = (
+                        f"Model flagged a policy anomaly with probability {policy_probability:.2%} "
+                        f"(loss margin below -2% or catalog discount at/above 20%)."
+                    )
                 else:
                     anomaly_desc = f"Model predicted a late-delivery risk of {delay_probability:.2%}; observed {doc.get('real_shipment', 0)} days vs {scheduled_shipment:.0f} promised."
 

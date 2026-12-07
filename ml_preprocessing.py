@@ -9,6 +9,13 @@ ANOMALY_COLS = ['Order Item Quantity', 'Sales', 'profit_margin', 'discount_ratio
 DELAY_COLS = ['scheduled_shipment', 'Order Item Quantity', 'Sales', 'profit_margin', 'discount_ratio']
 DELAY_THRESHOLD_DAYS = 3
 
+# The DataCo ``SUSPECTED_FRAUD`` status is almost entirely a payment-type
+# artifact: every fraud row is a TRANSFER and the order features are otherwise
+# statistically indistinguishable.  The deployed screen therefore learns an
+# explicit business-policy target that managers can act on.
+POLICY_MARGIN_THRESHOLD = -0.02
+POLICY_DISCOUNT_THRESHOLD = 0.20
+
 
 def _fit_scaler_on_train(df, columns, train_fraction=0.8):
     """Fit a scaler on the earliest 80% of rows, then transform everything.
@@ -99,11 +106,16 @@ def clean_and_prepare_ml_datasets(file_path):
     order_df['delay_delta'] = order_df['real_shipment'] - order_df['scheduled_shipment']
     order_df['is_fraud'] = (order_df['order_status'] == 'SUSPECTED_FRAUD').astype(int)
     order_df['is_delay_anomaly'] = (order_df['delay_delta'] > DELAY_THRESHOLD_DAYS).astype(int)
+    order_df['is_policy_anomaly'] = (
+        (order_df['profit_margin'] < POLICY_MARGIN_THRESHOLD) |
+        (order_df['discount_ratio'] >= POLICY_DISCOUNT_THRESHOLD)
+    ).astype(int)
     order_df = order_df.sort_values('order_date_parsed').reset_index(drop=True)
 
     print(
         f"-> Aggregated {len(cleaned_df):,} line rows into {len(order_df):,} orders "
-        f"({order_df['is_fraud'].sum():,} fraud / {order_df['is_delay_anomaly'].sum():,} late)."
+        f"({order_df['is_fraud'].sum():,} fraud / {order_df['is_policy_anomaly'].sum():,} policy anomalies / "
+        f"{order_df['is_delay_anomaly'].sum():,} late)."
     )
 
     # --- Dataset 1: Anomaly Detection features ---
@@ -117,12 +129,14 @@ def clean_and_prepare_ml_datasets(file_path):
     anomaly_raw_export['delay_delta'] = order_df['delay_delta'].values
     anomaly_raw_export['is_fraud'] = order_df['is_fraud'].values
     anomaly_raw_export['is_delay_anomaly'] = order_df['is_delay_anomaly'].values
+    anomaly_raw_export['is_policy_anomaly'] = order_df['is_policy_anomaly'].values
     anomaly_raw_export.to_csv(os.path.join(output_dir, "anomaly_features_raw.csv"), index=False)
 
     # Scaled export for visualization/reference.  Fit on the earliest 80% only.
     scaler_anomaly, scaled_values = _fit_scaler_on_train(order_df, ANOMALY_COLS)
     anomaly_scaled_export = pd.DataFrame(scaled_values, columns=ANOMALY_COLS)
     anomaly_scaled_export['is_fraud'] = order_df['is_fraud'].values
+    anomaly_scaled_export['is_policy_anomaly'] = order_df['is_policy_anomaly'].values
     anomaly_scaled_export.to_csv(os.path.join(output_dir, "anomaly_features_scaled.csv"), index=False)
 
     # --- Dataset 2: Customer RFM Segmentation ---

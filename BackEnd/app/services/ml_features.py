@@ -17,12 +17,14 @@ from __future__ import annotations
 import pandas as pd
 
 # Features available at order-ingestion time.
-FRAUD_FEATURES = [
+POLICY_FEATURES = [
     "Order Item Quantity",
     "Sales",
     "profit_margin",
     "discount_ratio",
 ]
+# Backward-compatible alias for callers that still import the old name.
+FRAUD_FEATURES = POLICY_FEATURES
 
 # Features available when an order is scheduled (no delivery outcome yet).
 DELAY_FEATURES = [
@@ -51,7 +53,7 @@ def build_fraud_features(
     discount_ratio: float,
     delay_delta: float | None = None,
 ) -> pd.DataFrame:
-    """Build the fraud-model input row in the order stored in the pickle.
+    """Build the policy-anomaly model input row in the order stored in the pickle.
 
     ``delay_delta`` is accepted only for backward compatibility with legacy
     pickles.  New models never list it, and callers should not pass it for

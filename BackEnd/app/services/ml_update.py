@@ -10,6 +10,9 @@ from sklearn.preprocessing import StandardScaler
 
 logger = logging.getLogger("ml_update")
 
+POLICY_MARGIN_THRESHOLD = -0.02
+POLICY_DISCOUNT_THRESHOLD = 0.20
+
 def get_paths():
     project_root = r"c:\Users\Sabor\Desktop\project"
     processed_dir = os.path.join(project_root, "processed_data")
@@ -73,11 +76,14 @@ async def rebuild_ml_datasets_from_db(db):
 
         # Outcomes.  ``delay_delta`` and ``status`` are labels/badges only.
         delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
-        is_fraud = 1 if doc.get("status") == "SUSPECTED_FRAUD" else 0
         is_delay_anomaly = 1 if delay_delta > 3 else 0
 
         discounts = [products_map[l["product_sku"]]["discount"] for l in lines if l.get("product_sku") in products_map]
         discount_ratio = sum(discounts) / len(discounts) if discounts else 0.0
+        is_policy_anomaly = int(
+            profit_margin < POLICY_MARGIN_THRESHOLD
+            or discount_ratio >= POLICY_DISCOUNT_THRESHOLD
+        )
 
         anomaly_records.append({
             'Order Item Quantity': float(total_quantity),
@@ -86,8 +92,8 @@ async def rebuild_ml_datasets_from_db(db):
             'discount_ratio': float(discount_ratio),
             'scheduled_shipment': scheduled_shipment,
             'delay_delta': float(delay_delta),
-            'is_fraud': int(is_fraud),
-            'is_delay_anomaly': int(is_delay_anomaly)
+            'is_delay_anomaly': int(is_delay_anomaly),
+            'is_policy_anomaly': int(is_policy_anomaly),
         })
         
         # We also unpack items for daily demand forecasting datasets
@@ -126,7 +132,8 @@ async def rebuild_ml_datasets_from_db(db):
             scaler.transform(df_anomaly[anomaly_cols]),
             columns=anomaly_cols
         )
-        X_scaled['is_fraud'] = df_anomaly['is_fraud'].values
+        X_scaled['is_delay_anomaly'] = df_anomaly['is_delay_anomaly'].values
+        X_scaled['is_policy_anomaly'] = df_anomaly['is_policy_anomaly'].values
         X_scaled.to_csv(paths["anomaly_scaled"], index=False)
     else:
         df_anomaly.to_csv(paths["anomaly_scaled"], index=False)
@@ -264,16 +271,16 @@ async def retrain_all_models_task(db):
             logger.info("Retraining KMeans product clusters...")
             await run_subprocess_async([python_bin, kmeans_script])
         
-        # trigger KNN retraining script for fraud detection
+        # trigger KNN retraining script for delay-risk detection
         knn_script = os.path.join(paths["project_root"], "train_knn_optimized.py")
         if os.path.exists(knn_script):
-            logger.info("Retraining KNN fraud detector...")
+            logger.info("Retraining KNN delay-risk detector...")
             await run_subprocess_async([python_bin, knn_script])
             
-        # trigger LightGBM retraining script for anomaly detection
+        # trigger LightGBM retraining script for policy-anomaly detection
         lgb_script = os.path.join(paths["project_root"], "train_lgb_optimized.py")
         if os.path.exists(lgb_script):
-            logger.info("Retraining LightGBM fraud detector...")
+            logger.info("Retraining LightGBM policy-anomaly detector...")
             await run_subprocess_async([python_bin, lgb_script])
             
         # trigger global ARIMA retraining script

@@ -70,11 +70,11 @@ async def list_orders(limit: int = 500, db = Depends(get_db), current_admin: dic
         discount_ratio = sum(discounts) / len(discounts) if discounts else 0.0
 
         # Post-delivery outcome.  Shown as an "observed delay" badge only; it
-        # is never passed to the fraud classifier.
+        # is never passed to the policy classifier.
         delay_delta = doc.get("real_shipment", 0) - doc.get("scheduled_shipment", 0)
 
-        is_lgb_fraud = 0
-        fraud_probability = 0.0
+        is_policy_anomaly = 0
+        policy_probability = 0.0
         if model_data:
             try:
                 features = build_fraud_features(
@@ -87,11 +87,11 @@ async def list_orders(limit: int = 500, db = Depends(get_db), current_admin: dic
                     delay_delta=None,
                 )
                 if hasattr(model_data["model"], "predict_proba"):
-                    fraud_probability = float(model_data["model"].predict_proba(features)[0][1])
+                    policy_probability = float(model_data["model"].predict_proba(features)[0][1])
                     threshold = float(model_data.get("decision_threshold", 0.5))
-                    is_lgb_fraud = int(fraud_probability >= threshold)
+                    is_policy_anomaly = int(policy_probability >= threshold)
                 else:
-                    is_lgb_fraud = int(model_data["model"].predict(features)[0])
+                    is_policy_anomaly = int(model_data["model"].predict(features)[0])
             except Exception:
                 pass
 
@@ -115,7 +115,7 @@ async def list_orders(limit: int = 500, db = Depends(get_db), current_admin: dic
         user_verdict = doc.get("user_verdict")
         # Base the badge only on model output.  ``Order Status`` is the
         # ground-truth label and must not be read back as a prediction.
-        anomaly_status = "unusual" if is_lgb_fraud == 1 else ("delay anomaly" if delay_risk == 1 else "valid")
+        anomaly_status = "unusual" if is_policy_anomaly == 1 else ("delay anomaly" if delay_risk == 1 else "valid")
 
         doc.update({
             "anomaly_status": anomaly_status,
@@ -123,7 +123,8 @@ async def list_orders(limit: int = 500, db = Depends(get_db), current_admin: dic
             "user_description": doc.get("user_description"),
             "delay_delta": delay_delta,
             "delay_risk": delay_risk,
-            "fraud_probability": round(fraud_probability, 4),
+            "anomaly_probability": round(policy_probability, 4),
+            "fraud_probability": round(policy_probability, 4),
             "observed_delay_anomaly": bool(delay_delta > 3),
             "total_quantity": total_quantity,
             "total_sales": total_sales,
@@ -332,7 +333,7 @@ async def explain_order(order_id: int, language: Optional[str] = None, db = Depe
         (base_status in ["unusual", "delay anomaly"] and (user_verdict == "True" or user_verdict == "TP" or not user_verdict)) or
         (base_status == "valid" and (user_verdict == "False" or user_verdict == "FN"))
     )
-    status = "UNUSUAL (Fraud Risk)" if is_anomaly_resolved else ("DELAY ANOMALY" if delay_delta > 3 else "VALID")
+    status = "UNUSUAL (Policy Risk)" if is_anomaly_resolved else ("DELAY ANOMALY" if delay_delta > 3 else "VALID")
 
     prompt = (
         f"You are a supply chain risk analyst. Explain why Sales Order SO #{order_id} is classified as {status}.\n"
