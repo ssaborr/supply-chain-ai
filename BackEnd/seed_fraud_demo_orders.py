@@ -28,20 +28,21 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "processed_data" / "lgb_anomaly_model.pkl"
 
 DEMO_START_ID = 9_900_001
-# (SKU with ~16% discount, SKU with ~17% discount, quantity A, quantity B)
-DEMO_PAIRS = [
-    (647, 677, 10, 10),
-    (982, 786, 10, 10),
-    (730, 677, 15, 15),
-    (771, 786, 15, 15),
-    (828, 647, 15, 15),
-    (793, 786, 15, 15),
-    (924, 677, 15, 15),
-    (797, 677, 15, 15),
-    (810, 786, 15, 15),
-    (647, 786, 10, 10),
+# (SKU, quantity, profit margin). The SKUs all carry a 17% catalog discount.
+# The values are intentionally varied so the demo points spread across the
+# sales-volume and profit-margin axes instead of stacking on one row.
+DEMO_SPECS = [
+    (828, 38, 0.26),
+    (828, 40, 0.20),
+    (677, 20, 0.24),
+    (677, 23, 0.38),
+    (677, 26, 0.30),
+    (677, 29, 0.22),
+    (677, 32, 0.36),
+    (677, 35, 0.28),
+    (786, 20, 0.40),
+    (786, 24, 0.32),
 ]
-DEMO_MARGIN = 0.30
 DEMO_STATUS = "SUSPECTED_FRAUD"
 
 
@@ -51,7 +52,7 @@ def _load_model() -> dict:
 
 
 def _demo_ids() -> list[int]:
-    return [DEMO_START_ID + i for i in range(len(DEMO_PAIRS))]
+    return [DEMO_START_ID + i for i in range(len(DEMO_SPECS))]
 
 
 def _remove_demo_orders(db) -> None:
@@ -62,7 +63,7 @@ def _remove_demo_orders(db) -> None:
 
 
 def _build_demo_orders(db, model_data: dict) -> list[dict]:
-    skus = {sku for a, b, _, _ in DEMO_PAIRS for sku in (a, b)}
+    skus = {sku for sku, _, _ in DEMO_SPECS}
     products = {int(p["sku"]): p for p in db["products"].find({"sku": {"$in": list(skus)}})}
     missing = sorted(skus - products.keys())
     if missing:
@@ -71,27 +72,26 @@ def _build_demo_orders(db, model_data: dict) -> list[dict]:
     client_ids = [
         str(doc["_id"])
         for doc in db["sales_orders"].aggregate(
-            [{"$group": {"_id": "$client_id"}}, {"$sort": {"_id": 1}}, {"$limit": len(DEMO_PAIRS)}]
+            [{"$group": {"_id": "$client_id"}}, {"$sort": {"_id": 1}}, {"$limit": len(DEMO_SPECS)}]
         )
     ]
-    while len(client_ids) < len(DEMO_PAIRS):
+    while len(client_ids) < len(DEMO_SPECS):
         client_ids.append("1222")
 
     threshold = float(model_data["decision_threshold"])
     orders = []
-    for index, (sku_a, sku_b, qty_a, qty_b) in enumerate(DEMO_PAIRS):
-        product_a = products[sku_a]
-        product_b = products[sku_b]
-        total_quantity = qty_a + qty_b
-        total_sales = qty_a * float(product_a["price"]) + qty_b * float(product_b["price"])
-        discount_ratio = (float(product_a["discount"]) + float(product_b["discount"])) / 2.0
-        order_profit = total_sales * DEMO_MARGIN
+    for index, (sku, quantity, profit_margin) in enumerate(DEMO_SPECS):
+        product = products[sku]
+        total_quantity = quantity
+        total_sales = quantity * float(product["price"])
+        discount_ratio = float(product["discount"])
+        order_profit = total_sales * profit_margin
 
         features = build_fraud_features(
             model_data,
             quantity=total_quantity,
             sales=total_sales,
-            profit_margin=DEMO_MARGIN,
+            profit_margin=profit_margin,
             discount_ratio=discount_ratio,
             delay_delta=None,
         )
@@ -116,14 +116,9 @@ def _build_demo_orders(db, model_data: dict) -> list[dict]:
                 "transportDelay": 0,
                 "order_lines": [
                     {
-                        "quantity": qty_a,
-                        "unitPrice": float(product_a["price"]),
-                        "product_sku": sku_a,
-                    },
-                    {
-                        "quantity": qty_b,
-                        "unitPrice": float(product_b["price"]),
-                        "product_sku": sku_b,
+                        "quantity": quantity,
+                        "unitPrice": float(product["price"]),
+                        "product_sku": sku,
                     },
                 ],
                 "is_demo": True,
